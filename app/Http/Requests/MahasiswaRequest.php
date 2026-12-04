@@ -20,13 +20,23 @@ class MahasiswaRequest extends FormRequest
 
         return [
             'nama' => ['required', 'string', 'max:150'],
-            'nim' => ['required', 'string', 'max:30', Rule::unique('users', 'nim')->ignore($id)],
+            'nim' => ['required', 'string', 'max:30', 'regex:/^[0-9]+$/', Rule::unique('users', 'nim')->ignore($id)],
             'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($id)],
             'password' => [$id ? 'nullable' : 'required', 'string', 'min:8'],
             'no_hp' => ['nullable', 'string', 'max:20'],
             'prodi' => ['required', 'string', Rule::in(User::PROGRAM_STUDI)],
             'angkatan' => ['required', 'integer', 'min:2000', 'max:'.now()->year],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'nim.regex' => 'NIM hanya boleh berisi angka dan tidak boleh mengandung huruf.',
         ];
     }
 }

@@ -42,11 +42,13 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Nama Mahasiswa <span class="text-danger">*</span></label>
-                                <input type="text" name="nama" class="form-control" value="{{ old('nama', $user->nama) }}" required>
+                                <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama', $user->nama) }}" required>
+                                @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Nomor Induk Mahasiswa (NIM) <span class="text-danger">*</span></label>
-                                <input type="text" name="nim" class="form-control" value="{{ old('nim', $user->nim) }}" required>
+                                <input type="text" name="nim" class="form-control @error('nim') is-invalid @enderror" value="{{ old('nim', $user->nim) }}" inputmode="numeric" pattern="[0-9]+" maxlength="30" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                                @error('nim')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label for="prodi" class="form-label small fw-bold">Program Studi</label>
@@ -68,11 +70,13 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Gmail / Email <span class="text-danger">*</span></label>
-                                <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" required>
+                                <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
+                                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Nomor WhatsApp / HP</label>
-                                <input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $user->no_hp) }}">
+                                <input type="text" name="no_hp" class="form-control @error('no_hp') is-invalid @enderror" value="{{ old('no_hp', $user->no_hp) }}">
+                                @error('no_hp')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Gender (Jenis Kelamin)</label>
@@ -88,19 +92,23 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Nama Admin <span class="text-danger">*</span></label>
-                                <input type="text" name="nama" class="form-control" value="{{ old('nama', $user->nama) }}" required>
+                                <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama', $user->nama) }}" required>
+                                @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Username <span class="text-danger">*</span></label>
-                                <input type="text" name="username" class="form-control" value="{{ old('username', $user->username) }}" required>
+                                <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username', $user->username) }}" required>
+                                @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Gmail / Email <span class="text-danger">*</span></label>
-                                <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" required>
+                                <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
+                                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">No. Telepon / HP</label>
-                                <input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $user->no_hp) }}">
+                                <input type="text" name="no_hp" class="form-control @error('no_hp') is-invalid @enderror" value="{{ old('no_hp', $user->no_hp) }}">
+                                @error('no_hp')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Gender (Jenis Kelamin)</label>
@@ -116,19 +124,23 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Nama Pemimpin <span class="text-danger">*</span></label>
-                                <input type="text" name="nama" class="form-control" value="{{ old('nama', $user->nama) }}" required>
+                                <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama', $user->nama) }}" required>
+                                @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Username <span class="text-danger">*</span></label>
-                                <input type="text" name="username" class="form-control" value="{{ old('username', $user->username) }}" required>
+                                <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username', $user->username) }}" required>
+                                @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Email Resmi <span class="text-danger">*</span></label>
-                                <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" required>
+                                <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
+                                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">No. Telepon</label>
-                                <input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $user->no_hp) }}">
+                                <input type="text" name="no_hp" class="form-control @error('no_hp') is-invalid @enderror" value="{{ old('no_hp', $user->no_hp) }}">
+                                @error('no_hp')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Gender</label>

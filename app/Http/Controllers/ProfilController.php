@@ -38,14 +38,21 @@ class ProfilController extends Controller
         $user = $request->user();
 
         $rules = [
-            'nama' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'nama' => ['required', 'string', 'max:150', 'regex:/^(?=.*\pL)[\pL\s.\',-]+$/u'],
+            'email' => [
+                'required',
+                'string',
+                'email:rfc',
+                'regex:/^[^@\s]+@[^@\s]+\.[^@\s]+$/',
+                'max:255',
+                Rule::unique('users')->ignore($user->id),
+            ],
             'gender' => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
-            'no_hp' => ['nullable', 'string', 'max:30'],
+            'no_hp' => ['nullable', 'string', 'max:30', 'regex:/^[+]?[0-9\s\-]{8,20}$/'],
         ];
 
         if ($user->isMahasiswa()) {
-            $rules['nim'] = ['required', 'string', 'max:30', Rule::unique('users')->ignore($user->id)];
+            $rules['nim'] = ['required', 'string', 'max:30', 'regex:/^[0-9]+$/', Rule::unique('users')->ignore($user->id)];
             $rules['prodi'] = ['required', 'string', Rule::in(User::PROGRAM_STUDI)];
             $rules['fakultas'] = ['nullable', 'string', 'max:100'];
             $rules['angkatan'] = ['nullable', 'integer', 'min:2000', 'max:'.(date('Y') + 1)];
@@ -53,7 +60,15 @@ class ProfilController extends Controller
             $rules['username'] = ['required', 'string', 'max:50', Rule::unique('users')->ignore($user->id)];
         }
 
-        $validated = $request->validate($rules);
+        $messages = [
+            'nama.regex' => 'Nama hanya boleh berisi huruf dan tidak boleh berupa angka.',
+            'nim.regex' => 'NIM hanya boleh berisi angka dan tidak boleh mengandung huruf.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Format email harus menyertakan domain yang valid (contoh: admin@gmail.com).',
+            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka (8-20 digit) dan tidak boleh mengandung huruf.',
+        ];
+
+        $validated = $request->validate($rules, $messages);
 
         $user->update($validated);
 

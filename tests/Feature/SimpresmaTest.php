@@ -662,4 +662,121 @@ class SimpresmaTest extends TestCase
             ->assertSee('Buka Halaman Perbaikan')
             ->assertSee(route('mahasiswa.prestasi.edit', $prestasi), false);
     }
+
+    public function test_admin_profile_update_validates_name_email_and_phone_format(): void
+    {
+        $admin = $this->admin();
+        $originalName = $admin->nama;
+        $originalEmail = $admin->email;
+
+        $this->actingAs($admin)->put(route('profil.update'), [
+            'nama' => '123456',
+            'username' => $admin->username,
+            'email' => 'admin@gmail',
+            'no_hp' => 'abcdefgh',
+            'gender' => 'Perempuan',
+        ])->assertSessionHasErrors(['nama', 'email', 'no_hp']);
+
+        $this->assertSame($originalName, $admin->fresh()->nama);
+        $this->assertSame($originalEmail, $admin->fresh()->email);
+
+        $this->actingAs($admin)->put(route('profil.update'), [
+            'nama' => 'Aura Maylia',
+            'username' => $admin->username,
+            'email' => 'aura.baru@gmail.com',
+            'no_hp' => '081234567890',
+            'gender' => 'Perempuan',
+        ])->assertSessionHasNoErrors()
+            ->assertRedirect(route('profil.show'));
+
+        $this->assertSame('Aura Maylia', $admin->fresh()->nama);
+        $this->assertSame('aura.baru@gmail.com', $admin->fresh()->email);
+        $this->assertSame('081234567890', $admin->fresh()->no_hp);
+    }
+
+    public function test_pimpinan_profile_update_validates_name_email_and_phone_format(): void
+    {
+        $pimpinan = User::factory()->create([
+            'role' => 'pimpinan',
+            'nama' => 'Selvia Purnama Sari',
+            'username' => 'pimpinan01',
+            'email' => 'selvia@uinib.ac.id',
+            'no_hp' => '081234567890',
+        ]);
+
+        $this->actingAs($pimpinan)->put(route('profil.update'), [
+            'nama' => '123456',
+            'username' => $pimpinan->username,
+            'email' => 'pimpinan@gmail',
+            'no_hp' => 'abcdefgh',
+            'gender' => 'Perempuan',
+        ])->assertSessionHasErrors(['nama', 'email', 'no_hp']);
+
+        $this->assertSame('Selvia Purnama Sari', $pimpinan->fresh()->nama);
+        $this->assertSame('selvia@uinib.ac.id', $pimpinan->fresh()->email);
+
+        $this->actingAs($pimpinan)->put(route('profil.update'), [
+            'nama' => 'Selvia Purnama Sari',
+            'username' => $pimpinan->username,
+            'email' => 'selvia.baru@uinib.ac.id',
+            'no_hp' => '081298765432',
+            'gender' => 'Perempuan',
+        ])->assertSessionHasNoErrors()
+            ->assertRedirect(route('profil.show'));
+
+        $this->assertSame('selvia.baru@uinib.ac.id', $pimpinan->fresh()->email);
+        $this->assertSame('081298765432', $pimpinan->fresh()->no_hp);
+    }
+
+    public function test_mahasiswa_profile_update_validates_name_email_and_phone_format(): void
+    {
+        $mahasiswa = $this->mahasiswa([
+            'nama' => 'Alya Putri',
+            'email' => 'alya@uinib.ac.id',
+            'no_hp' => '081234567890',
+        ]);
+
+        $this->actingAs($mahasiswa)->put(route('profil.update'), [
+            'nama' => '123456',
+            'nim' => '2417ABC001',
+            'prodi' => $mahasiswa->prodi,
+            'email' => 'mahasiswa@gmail',
+            'no_hp' => 'abcdefgh',
+            'gender' => 'Perempuan',
+        ])->assertSessionHasErrors(['nama', 'nim', 'email', 'no_hp']);
+
+        $this->assertSame('Alya Putri', $mahasiswa->fresh()->nama);
+        $this->assertSame('alya@uinib.ac.id', $mahasiswa->fresh()->email);
+
+        $this->actingAs($mahasiswa)->put(route('profil.update'), [
+            'nama' => 'Alya Putri',
+            'nim' => '2417020099',
+            'prodi' => $mahasiswa->prodi,
+            'email' => 'alya.baru@uinib.ac.id',
+            'no_hp' => '081298765432',
+            'gender' => 'Perempuan',
+        ])->assertSessionHasNoErrors()
+            ->assertRedirect(route('profil.show'));
+
+        $this->assertSame('2417020099', $mahasiswa->fresh()->nim);
+        $this->assertSame('alya.baru@uinib.ac.id', $mahasiswa->fresh()->email);
+        $this->assertSame('081298765432', $mahasiswa->fresh()->no_hp);
+    }
+
+    public function test_admin_cannot_save_non_numeric_nim_for_mahasiswa(): void
+    {
+        $admin = $this->admin();
+        $mahasiswa = $this->mahasiswa(['nim' => '2417020010']);
+
+        $this->actingAs($admin)->put(route('admin.mahasiswa.update', $mahasiswa), [
+            'nama' => $mahasiswa->nama,
+            'nim' => '2417ABC010',
+            'username' => $mahasiswa->username,
+            'email' => $mahasiswa->email,
+            'prodi' => $mahasiswa->prodi,
+            'angkatan' => $mahasiswa->angkatan,
+        ])->assertSessionHasErrors(['nim']);
+
+        $this->assertSame('2417020010', $mahasiswa->fresh()->nim);
+    }
 }

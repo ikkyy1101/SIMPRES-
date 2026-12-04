@@ -16,8 +16,11 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="nim">NIM <span class="text-danger">*</span></label>
-                    <input type="text" id="nim" name="nim" maxlength="30" value="{{ old('nim', $m->nim ?? '') }}"
+                    <input type="text" id="nim" name="nim" maxlength="30" inputmode="numeric" pattern="[0-9]+"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        value="{{ old('nim', $m->nim ?? '') }}"
                         class="form-control @error('nim') is-invalid @enderror" required>
+                    @error('nim')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="prodi">Program Studi <span class="text-danger">*</span></label>
