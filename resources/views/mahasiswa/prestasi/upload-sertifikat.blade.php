@@ -145,19 +145,6 @@
                             </span>
                         </label>
 
-                        <!-- Partisipasi -->
-                        <label class="p-3 rounded-3 border bg-white d-flex align-items-center justify-content-between cursor-pointer"
-                               for="perolehan_partisipasi">
-                            <div class="d-flex align-items-center gap-3">
-                                <input class="form-check-input mt-0" type="radio" name="perolehan" id="perolehan_partisipasi"
-                                       value="partisipasi" @checked(old('perolehan', $draft['perolehan'] ?? '') === 'partisipasi') required>
-                                <span class="fw-bold text-dark" style="font-size: 15px;">Partisipasi</span>
-                            </div>
-                            <span class="badge rounded-pill px-3 py-2 bg-light text-muted border" style="font-size: 12px;">
-                                <i class="bi bi-person-check-fill me-1"></i> Peserta
-                            </span>
-                        </label>
-
                         <!-- Peringkat lainnya -->
                         <label class="p-3 rounded-3 border bg-white d-flex align-items-center justify-content-between cursor-pointer"
                                for="perolehan_lainnya">

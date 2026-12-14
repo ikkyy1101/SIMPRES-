@@ -242,15 +242,6 @@
                             <span class="badge rounded-pill px-2 py-1 text-white" style="background-color: #cd7f32; font-size: 11px;">Perunggu</span>
                         </label>
 
-                        <label class="p-2 px-3 rounded-3 border bg-white d-flex align-items-center justify-content-between cursor-pointer" for="perolehan_partisipasi">
-                            <div class="d-flex align-items-center gap-2">
-                                <input class="form-check-input mt-0" type="radio" name="perolehan" id="perolehan_partisipasi"
-                                       value="partisipasi" @checked(old('perolehan', $prestasi->perolehan) === 'partisipasi') required>
-                                <span class="fw-bold text-dark small">Partisipasi</span>
-                            </div>
-                            <span class="badge rounded-pill px-2 py-1 bg-light text-muted border" style="font-size: 11px;">Peserta</span>
-                        </label>
-
                         <label class="p-2 px-3 rounded-3 border bg-white d-flex align-items-center justify-content-between cursor-pointer" for="perolehan_lainnya">
                             <div class="d-flex align-items-center gap-2">
                                 <input class="form-check-input mt-0" type="radio" name="perolehan" id="perolehan_lainnya"

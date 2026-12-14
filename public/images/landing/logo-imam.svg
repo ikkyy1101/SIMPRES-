@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Logo IMAM">
+  <defs>
+    <linearGradient id="imam-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d4a373"/>
+      <stop offset="1" stop-color="#b8863f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="57" fill="#54511a"/>
+  <circle cx="60" cy="60" r="50" fill="none" stroke="url(#imam-gold)" stroke-width="3"/>
+  <path d="M60 18 L67 42 L60 38 L53 42 Z" fill="#ded987"/>
+  <text x="60" y="66" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" letter-spacing="1" fill="#ffffff">IMAM</text>
+  <text x="60" y="84" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.5" letter-spacing="0.8" fill="#ded987">UIN IMAM BONJOL</text>
+  <path d="M26 96 Q60 108 94 96" fill="none" stroke="url(#imam-gold)" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

@@ -33,6 +33,12 @@
             overflow-x: hidden;
         }
 
+        /* Hindari kilatan gelap bawaan peramban saat tautan di header ditekan */
+        a,
+        button {
+            -webkit-tap-highlight-color: rgba(255, 255, 255, 0.18);
+        }
+
         /* Navbar Header sesuai Figma Node 125:212 dengan gradasi 5 warna */
         .landing-navbar {
             background: var(--simpres-figma-gradient);
@@ -53,50 +59,59 @@
             width: 58px;
             height: 58px;
             object-fit: contain;
-            border-radius: 12px;
+            border-radius: 10px;
             background: #ffffff;
             padding: 4px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         }
 
-        .landing-navbar .brand-title {
-            font-size: 30px;
+        .landing-navbar .brand-kicker {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            line-height: 1.2;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .landing-navbar .brand-title-fst {
+            font-size: 24px;
             font-weight: 800;
-            letter-spacing: 0.5px;
-            line-height: 1.1;
+            letter-spacing: 0.3px;
+            line-height: 1.15;
             color: #ffffff;
         }
 
-        .landing-navbar .brand-subtitle {
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.9);
-            font-weight: 500;
-            letter-spacing: 0.2px;
-        }
-
-        .landing-navbar .nav-link {
+        .landing-navbar .navbar-nav .nav-link {
             color: #ffffff;
             font-size: 18px;
             font-weight: 500;
             margin: 0 16px;
             padding: 8px 4px;
             position: relative;
-            transition: all 0.2s ease;
+            transition: color 0.2s ease;
         }
 
-        .landing-navbar .nav-link:hover {
+        /* Tetap putih saat aktif, fokus, atau ditekan supaya tidak berubah hitam */
+        .landing-navbar .navbar-nav .nav-link.active,
+        .landing-navbar .navbar-nav .nav-link:focus,
+        .landing-navbar .navbar-nav .nav-link:focus-visible,
+        .landing-navbar .navbar-nav .nav-link:active {
+            color: #ffffff;
+        }
+
+        .landing-navbar .navbar-nav .nav-link:hover {
             color: #fef08a;
         }
 
-        .landing-navbar .nav-link.active::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 100%;
-            height: 3px;
-            background-color: #ffffff;
-            border-radius: 2px;
+        .landing-navbar .nav-link:focus-visible,
+        .landing-navbar .navbar-toggler:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+
+        .landing-navbar .navbar-toggler:focus {
+            box-shadow: none;
         }
 
         .btn-figma-login {
@@ -128,6 +143,50 @@
             position: relative;
             background-color: #ffffff;
             overflow: hidden;
+        }
+
+        /* Baris hero: teks dan foto selalu berdampingan */
+        .hero-row {
+            display: grid;
+            grid-template-columns: 1fr 470px;
+            grid-template-areas:
+                "title photo"
+                "rest photo";
+            align-items: center;
+            column-gap: 40px;
+        }
+
+        .hero-copy {
+            grid-area: title;
+            min-width: 0;
+        }
+
+        .hero-rest {
+            grid-area: rest;
+            min-width: 0;
+        }
+
+        .hero-photo {
+            grid-area: photo;
+            justify-self: end;
+        }
+
+        /* Foto bulat di sisi kanan hero */
+        .hero-photo-circle {
+            width: 470px;
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 6px solid #ffffff;
+            box-shadow: 0 12px 30px rgba(84, 81, 26, 0.18);
+        }
+
+        .hero-photo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .hero-title-main {
@@ -229,23 +288,45 @@
             line-height: 1.25;
         }
 
-        /* Hero Image Frame sesuai Figma Node 32:11 */
-        .hero-ellipse-wrapper {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        /* Sorotan foto mahasiswa dan ajakan mencatat prestasi */
+        .sorotan-card {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: #54511a;
+            color: #ffffff;
         }
 
-        .hero-ellipse-img {
+        .sorotan-photo img {
             width: 100%;
-            max-width: 580px;
-            height: auto;
+            height: 100%;
             object-fit: cover;
-            border-radius: 40px;
-            filter: drop-shadow(0 16px 36px rgba(84, 81, 26, 0.16));
+            display: block;
         }
 
+        .sorotan-body {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .sorotan-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-style: italic;
+            font-weight: 600;
+            line-height: 1.35;
+            margin: 0 0 14px;
+        }
+
+        .sorotan-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.85);
+            margin: 0 0 24px;
+        }
         /* Stat Counter Section */
         .stat-counter-section {
             background: linear-gradient(135deg, #54511a 0%, #3e3b16 100%);
@@ -320,7 +401,48 @@
             border-top: 4px solid #686422;
         }
 
+        .landing-footer .footer-link {
+            display: inline-flex;
+            align-items: center;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .landing-footer .footer-link:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        /* Gutters lebih kecil di ponsel supaya baris tidak melewati tepi layar */
+        @media (max-width: 767.98px) {
+            .hero-section .row {
+                --bs-gutter-x: 1.5rem;
+            }
+        }
+
         @media (max-width: 991.98px) {
+            .hero-row {
+                grid-template-columns: 1fr auto;
+                grid-template-areas:
+                    "title photo"
+                    "rest rest";
+                row-gap: 18px;
+                column-gap: 20px;
+                align-items: start;
+            }
+            .hero-photo {
+                align-self: start;
+            }
+            .hero-photo-circle {
+                width: 170px;
+                border-width: 4px;
+            }
             .hero-title-main {
                 font-size: 34px;
             }
@@ -336,19 +458,66 @@
             .landing-navbar .nav-link {
                 margin: 6px 0;
             }
+            .sorotan-card {
+                grid-template-columns: 1fr;
+            }
+            .sorotan-photo {
+                aspect-ratio: 3 / 2;
+            }
+            .sorotan-body {
+                padding: 28px;
+            }
+            .sorotan-title {
+                font-size: 22px;
+            }
+        }
+
+        /* Ponsel: foto tetap di samping teks, ukurannya diperkecil */
+        @media (max-width: 575.98px) {
+            .hero-row {
+                column-gap: 12px;
+                row-gap: 14px;
+            }
+            .hero-photo-circle {
+                width: 112px;
+                border-width: 3px;
+            }
+            .hero-title-main {
+                font-size: 23px;
+                line-height: 1.25;
+                margin-bottom: 12px;
+            }
+            .hero-subheading-fst {
+                font-size: 15px;
+            }
+            .hero-subheading-uin {
+                font-size: 16px;
+            }
+            .slogan-card-figma {
+                padding: 14px 16px;
+                margin: 16px 0;
+            }
+            .slogan-text-figma {
+                font-size: 15px;
+            }
         }
     </style>
 </head>
 
 <body>
+    @php
+        // Logo fakultas dipakai di header dan footer.
+        $logoSrc = asset('images/auth/logo-uin.png');
+    @endphp
+
     <!-- Navbar Header sesuai Figma Node 125:212 -->
     <nav class="navbar navbar-expand-lg landing-navbar sticky-top">
         <div class="container">
             <a class="navbar-brand" href="{{ url('/') }}">
-                <img src="{{ asset('images/landing/logo-simpres.png') }}" alt="Logo SIMPRES" class="brand-logo-img">
+                <img src="{{ $logoSrc }}" alt="Logo UIN Imam Bonjol Padang" class="brand-logo-img" width="58" height="58">
                 <div>
-                    <div class="brand-title">SIMPRES</div>
-                    <div class="brand-subtitle">Fakultas Sains Dan Teknologi</div>
+                    <div class="brand-kicker">FAKULTAS</div>
+                    <div class="brand-title-fst">Sains &amp; Teknologi</div>
                 </div>
             </a>
 
@@ -366,9 +535,6 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#prestasi">Prestasi</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#kontak">Kontak</a>
                     </li>
                 </ul>
 
@@ -405,22 +571,24 @@
     <!-- Hero Section sesuai Figma Node 125:212 -->
     <section class="hero-section" id="beranda">
         <div class="container">
-            <div class="row align-items-center g-5">
-                <!-- Kolom Kiri: Teks Judul, Slogan, dan 3 Kartu Keunggulan -->
-                <div class="col-lg-6">
+            <div class="hero-row">
+                <!-- Teks Judul dan Slogan -->
+                <div class="hero-copy">
                     <h1 class="hero-title-main">
                         <span class="hero-title-olive">Sistem </span><span class="hero-title-dark">Informasi</span><br>
                         <span class="hero-title-olive">Manajemen </span><span class="hero-title-dark">Prestasi</span><br>
                         <span class="hero-title-olive">Mahasiswa</span>
                     </h1>
+                </div>
 
+                <div class="hero-rest">
                     <div class="hero-subheading-fst">Fakultas Sains Dan Teknologi</div>
                     <div class="hero-subheading-uin">UIN Imam Bonjol Padang</div>
 
                     <!-- Slogan Card sesuai Figma Node 36:98 -->
                     <div class="slogan-card-figma">
                         <p class="slogan-text-figma">
-                            “Mencatat Prestasi,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Mengukir Masa Depan”
+                            Menjadi Imam dan Menginspirasi Semesta, Mengukir Sejarah Masa Depan.
                         </p>
                     </div>
 
@@ -439,45 +607,45 @@
                             Pelajari Selengkapnya
                         </a>
                     </div>
+                </div>
 
-                    <!-- 3 Kartu Keunggulan sesuai Figma (Node 32:43, 32:46, 32:53) -->
-                    <div class="row g-3">
-                        <div class="col-12 col-sm-4">
-                            <div class="feature-card-figma">
-                                <img src="{{ asset('images/landing/icon-easy.png') }}" alt="Ikon Mudah Digunakan" class="feature-icon-img">
-                                <div>
-                                    <div class="feature-title-figma">Mudah digunakan</div>
-                                    <div class="feature-desc-figma">Akses cepat dan praktis</div>
-                                </div>
-                            </div>
-                        </div>
+                <!-- Foto gedung FST di sisi kanan -->
+                <div class="hero-photo">
+                    <div class="hero-photo-circle">
+                        <img src="{{ asset('images/landing/foto-kampus-fst.webp') }}" alt="Gedung Fakultas Sains dan Teknologi UIN Imam Bonjol Padang" width="738" height="414" fetchpriority="high">
+                    </div>
+                </div>
+            </div>
 
-                        <div class="col-12 col-sm-4">
-                            <div class="feature-card-figma">
-                                <img src="{{ asset('images/landing/icon-security.png') }}" alt="Ikon Data Aman" class="feature-icon-img">
-                                <div>
-                                    <div class="feature-title-figma">Data Aman</div>
-                                    <div class="feature-desc-figma">keamanan data terjamin</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-sm-4">
-                            <div class="feature-card-figma">
-                                <img src="{{ asset('images/landing/icon-circuit.png') }}" alt="Ikon Terintegrasi" class="feature-icon-img">
-                                <div>
-                                    <div class="feature-title-figma">Terintegrasi</div>
-                                    <div class="feature-desc-figma">terhubung dengan fakultas dan admin</div>
-                                </div>
-                            </div>
+            <!-- 3 Kartu Keunggulan sesuai Figma (Node 32:43, 32:46, 32:53) -->
+            <div class="row g-3 mt-4">
+                <div class="col-12 col-md-4">
+                    <div class="feature-card-figma">
+                        <img src="{{ asset('images/landing/icon-easy.png') }}" alt="Ikon Mudah Digunakan" class="feature-icon-img">
+                        <div>
+                            <div class="feature-title-figma">Mudah digunakan</div>
+                            <div class="feature-desc-figma">Akses cepat dan praktis</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Foto Ilustrasi Ellipse Mahasiswa sesuai Figma Node 32:11 -->
-                <div class="col-lg-6">
-                    <div class="hero-ellipse-wrapper">
-                        <img src="{{ asset('images/landing/hero-ellipse.png') }}" alt="Prestasi Mahasiswa FST UIN Imam Bonjol Padang" class="hero-ellipse-img shadow-sm">
+                <div class="col-12 col-md-4">
+                    <div class="feature-card-figma">
+                        <img src="{{ asset('images/landing/icon-security.png') }}" alt="Ikon Data Aman" class="feature-icon-img">
+                        <div>
+                            <div class="feature-title-figma">Data Aman</div>
+                            <div class="feature-desc-figma">keamanan data terjamin</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="feature-card-figma">
+                        <img src="{{ asset('images/landing/icon-circuit.png') }}" alt="Ikon Terintegrasi" class="feature-icon-img">
+                        <div>
+                            <div class="feature-title-figma">Terintegrasi</div>
+                            <div class="feature-desc-figma">terhubung dengan fakultas dan admin</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -514,6 +682,34 @@
         </div>
     </section>
 
+    <!-- Sorotan Foto Mahasiswa Section -->
+    <section class="py-4" aria-labelledby="sorotan-title">
+        <div class="container">
+            <div class="sorotan-card">
+                <div class="sorotan-photo">
+                    <img src="{{ asset('images/landing/foto-mahasiswa-prestasi.webp') }}" alt="Mahasiswa Fakultas Sains dan Teknologi menunjukkan sertifikat dan medali prestasi" width="1536" height="1024" loading="lazy">
+                </div>
+                <div class="sorotan-body">
+                    <h2 id="sorotan-title" class="sorotan-title">
+                        Setiap juara berawal dari satu cerita yang berani ditulis.
+                    </h2>
+                    <p class="sorotan-text">
+                        Biarkan prestasimu hidup lebih lama dari tepuk tangan. Catat hari ini, agar kelak ia menjadi jejak yang menginspirasi.
+                    </p>
+                    @auth
+                        <a href="{{ $dashboardUrl }}" class="btn btn-light fw-bold py-3 px-4 rounded-3 text-dark align-self-start">
+                            Menuju Dashboard <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-light fw-bold py-3 px-4 rounded-3 text-dark align-self-start">
+                            Mulai Catat Prestasi <i class="bi bi-box-arrow-in-right ms-2"></i>
+                        </a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Prestasi Terkini Mahasiswa FST Section -->
     <section class="py-5" id="prestasi" style="background-color: #ffffff;">
         <div class="container py-4">
@@ -521,7 +717,7 @@
                 <div class="section-tag">Capaian & Prestasi</div>
                 <h2 class="section-title">Prestasi Mahasiswa Terkini</h2>
                 <p class="text-muted mx-auto" style="max-width: 650px;">
-                    Kebanggaan civitas akademika Fakultas Sains dan Teknologi UIN Imam Bonjol Padang dalam berbagai ajang kompetisi tingkat lokal, nasional, hingga internasional.
+                    Kebanggaan civitas akademika Fakultas Sains dan Teknologi UIN Imam Bonjol Padang dalam berbagai ajang kompetisi tingkat kecamatan, kabupaten/kota, provinsi, nasional, hingga internasional.
                 </p>
             </div>
 
@@ -567,7 +763,7 @@
                     <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 72px; height: 72px; background: rgba(84, 81, 26, 0.12); color: #54511a;">
                         <i class="bi bi-trophy fs-2"></i>
                     </div>
-                    <h5 class="fw-bold mb-2">Pencatatan Prestasi Mahasiswa FST</h5>
+                    <h5 class="fw-bold mb-2">Prestasi Mahasiswa FST</h5>
                     <p class="text-muted mx-auto mb-4" style="max-width: 500px;">
                         Setiap prestasi yang diajukan oleh mahasiswa akan diverifikasi oleh Admin Fakultas dan ditampilkan secara transparan di sistem.
                     </p>
@@ -586,9 +782,9 @@
         <div class="container py-4">
             <div class="section-header">
                 <div class="section-tag">Tentang Sistem</div>
-                <h2 class="section-title">Solusi Digitalisasi Pendataan Prestasi</h2>
+                <h2 class="section-title">Rumah bagi Setiap Jejak Prestasi</h2>
                 <p class="text-muted mx-auto" style="max-width: 650px;">
-                    Sistem Informasi Manajemen Prestasi Mahasiswa (SIMPRES) FST UIN Imam Bonjol Padang dirancang untuk mempermudah pencatatan, verifikasi, rekapitulasi, dan pemantauan prestasi akademik maupun non-akademik secara terpadu.
+                    Di balik setiap medali, ada perjalanan yang layak dikenang. SIMPRES merawat jejak itu: mencatat prestasi akademik (PPA) dan non-akademik (PPNA) mahasiswa Fakultas Sains dan Teknologi UIN Imam Bonjol Padang, agar setiap capaian tersimpan rapi dan terus menginspirasi.
                 </p>
             </div>
 
@@ -600,7 +796,7 @@
                         </div>
                         <h5 class="fw-bold mb-2">Bagi Mahasiswa</h5>
                         <p class="text-muted small">
-                            Kemudahan dalam mendata prestasi secara terstruktur, mengunggah bukti sertifikat dan foto dokumentasi, serta memantau status verifikasi dan skor prestasi secara transparan.
+                            Setiap langkah kecil menuju panggung juara layak dikenang. Unggah bukti karyamu, ikuti proses verifikasinya, dan saksikan skormu tumbuh menjadi cerita kebanggaan.
                         </p>
                     </div>
                 </div>
@@ -611,7 +807,7 @@
                         </div>
                         <h5 class="fw-bold mb-2">Bagi Admin</h5>
                         <p class="text-muted small">
-                            Memeriksa kelengkapan dokumen pendukung, menentukan status verifikasi, memberikan skor prestasi sesuai ketentuan fakultas, serta memberikan catatan perbaikan secara interaktif.
+                            Di balik setiap prestasi yang sah, ada tangan teliti yang menjaganya. Periksa dokumen, beri penilaian, dan rawat kepercayaan lewat catatan yang membangun.
                         </p>
                     </div>
                 </div>
@@ -620,57 +816,10 @@
                         <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px; background: rgba(212, 163, 115, 0.2); color: #9c6c39;">
                             <i class="bi bi-graph-up-arrow fs-2"></i>
                         </div>
-                        <h5 class="fw-bold mb-2">Bagi Pimpinan</h5>
+                        <h5 class="fw-bold mb-2">Bagi Pimpinan Fakultas</h5>
                         <p class="text-muted small">
-                            Dashboard analitik statistik dan rekapitulasi data prestasi secara visual untuk mendukung evaluasi, pencarian kandidat beasiswa, serta pemantauan kemajuan fakultas.
+                            Prestasi bukan sekadar angka, ia adalah denyut kemajuan fakultas. Lihat arah capaian dalam satu pandangan, temukan bibit unggul, dan ambil keputusan dengan yakin.
                         </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Kontak Section -->
-    <section class="py-5 bg-white" id="kontak">
-        <div class="container py-4">
-            <div class="row align-items-center g-5">
-                <div class="col-md-6">
-                    <div class="section-tag">Kontak & Informasi</div>
-                    <h2 class="section-title mb-3">Fakultas Sains dan Teknologi</h2>
-                    <p class="text-muted mb-4">
-                        Universitas Islam Negeri (UIN) Imam Bonjol Padang<br>
-                        Kampus III Sungai Bangek, Lubuk Kilangan, Kota Padang, Sumatera Barat.
-                    </p>
-                    <div class="d-flex flex-column gap-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-envelope-fill text-success fs-5"></i>
-                            <span>fst@uinib.ac.id</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-telephone-fill text-success fs-5"></i>
-                            <span>(0751) 9876543</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-globe text-success fs-5"></i>
-                            <span>https://fst.uinib.ac.id</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card border-0 rounded-4 p-4 shadow-sm" style="background: var(--simpres-figma-gradient); color: #fff;">
-                        <h4 class="fw-bold mb-2">Siap Mencatat Prestasi Anda?</h4>
-                        <p class="text-white-50 mb-4">
-                            Masuk menggunakan akun SIMPRES Anda sesuai peran (Mahasiswa, Admin, atau Pemimpin Fakultas).
-                        </p>
-                        @auth
-                            <a href="{{ $dashboardUrl }}" class="btn btn-light fw-bold py-3 px-4 rounded-3 text-dark">
-                                Menuju Dashboard <i class="bi bi-arrow-right ms-2"></i>
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="btn btn-light fw-bold py-3 px-4 rounded-3 text-dark">
-                                Pilih Peran & Masuk <i class="bi bi-box-arrow-in-right ms-2"></i>
-                            </a>
-                        @endauth
                     </div>
                 </div>
             </div>
@@ -681,8 +830,16 @@
     <footer class="landing-footer">
         <div class="container text-center">
             <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
-                <img src="{{ asset('images/landing/logo-simpres.png') }}" alt="Logo" style="width: 32px; height: 32px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px;">
-                <span class="fw-bold fs-5">SIMPRES &bull; FST UIN Imam Bonjol Padang</span>
+                <img src="{{ $logoSrc }}" alt="Logo UIN Imam Bonjol Padang" style="width: 32px; height: 32px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px;" width="32" height="32">
+                <span class="fw-bold fs-5">SIMPRES &bull; UIN Imam Bonjol Padang</span>
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                <a href="https://saintek.uinib.ac.id" target="_blank" rel="noopener" class="footer-link">
+                    <i class="bi bi-globe2 me-2"></i> Web FST UIN IB
+                </a>
+                <a href="https://www.instagram.com/fstuinib?jplx=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="footer-link">
+                    <i class="bi bi-instagram me-2"></i> Instagram FST
+                </a>
             </div>
             <p class="text-white-50 small mb-0">
                 &copy; {{ date('Y') }} Sistem Informasi Manajemen Prestasi Mahasiswa Berbasis Web. All Rights Reserved.

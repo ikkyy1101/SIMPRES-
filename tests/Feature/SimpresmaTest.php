@@ -49,7 +49,7 @@ class SimpresmaTest extends TestCase
         return Prestasi::create(array_merge([
             'id_mahasiswa' => $m->id,
             'nama_prestasi' => 'Lomba Web Nasional',
-            'jenis_prestasi' => 'non-akademik',
+            'jenis_prestasi' => 'keagamaan',
             'tingkat_prestasi' => 'nasional',
             'perolehan' => 'juara_1',
             'tahun_perolehan' => 2026,
@@ -62,7 +62,7 @@ class SimpresmaTest extends TestCase
     {
         return array_merge([
             'nama_prestasi' => 'Hackathon Nasional',
-            'jenis_prestasi' => 'non-akademik',
+            'jenis_prestasi' => 'keagamaan',
             'tingkat_prestasi' => 'nasional',
             'perolehan' => 'juara_2',
             'tahun_perolehan' => 2026,
@@ -314,8 +314,8 @@ class SimpresmaTest extends TestCase
             'status_verifikasi' => 'terverifikasi', 'skor' => 90,
         ]);
         $this->prestasi($b, [
-            'nama_prestasi' => 'Peserta Debat', 'perolehan' => 'partisipasi',
-            'tingkat_prestasi' => 'lokal', 'status_verifikasi' => 'terverifikasi', 'skor' => 60,
+            'nama_prestasi' => 'Peserta Debat', 'perolehan' => 'finalis',
+            'tingkat_prestasi' => 'kabupaten_kota', 'status_verifikasi' => 'terverifikasi', 'skor' => 60,
         ]);
 
         $admin = $this->admin();
@@ -324,7 +324,7 @@ class SimpresmaTest extends TestCase
 
         $cari(['q' => 'Budi'])->assertSee('Juara Coding')->assertDontSee('Peserta Debat');
         $cari(['q' => '2417020098'])->assertSee('Peserta Debat')->assertDontSee('Juara Coding');
-        $cari(['perolehan' => 'partisipasi'])->assertSee('Peserta Debat')->assertDontSee('Juara Coding');
+        $cari(['perolehan' => 'finalis'])->assertSee('Peserta Debat')->assertDontSee('Juara Coding');
         $cari(['tingkat_prestasi' => 'nasional'])->assertSee('Juara Coding')->assertDontSee('Peserta Debat');
         $cari(['skor_min' => 80])->assertSee('Juara Coding')->assertDontSee('Peserta Debat');
         $cari(['q' => 'tidak-ada'])->assertSee('Data tidak ditemukan');
@@ -334,7 +334,7 @@ class SimpresmaTest extends TestCase
     {
         $m = $this->mahasiswa();
         $this->prestasi($m, ['status_verifikasi' => 'terverifikasi', 'skor' => 95]);
-        $this->prestasi($m, ['status_verifikasi' => 'terverifikasi', 'skor' => 75, 'tingkat_prestasi' => 'lokal']);
+        $this->prestasi($m, ['status_verifikasi' => 'terverifikasi', 'skor' => 75, 'tingkat_prestasi' => 'kabupaten_kota']);
         $this->prestasi($m, ['status_verifikasi' => 'menunggu']);
 
         $admin = $this->admin();
@@ -348,7 +348,7 @@ class SimpresmaTest extends TestCase
         // bawaan: hanya data terverifikasi (2 dari 3)
         $this->actingAs($admin)
             ->get(route('admin.rekapitulasi', ['kelompok' => 'tingkat']))
-            ->assertSee('Nasional')->assertSee('Lokal');
+            ->assertSee('Nasional')->assertSee('Kabupaten/Kota');
 
         $this->actingAs($admin)
             ->get(route('admin.rekapitulasi', ['kelompok' => 'tingkat', 'tahun_perolehan' => 1999]))
@@ -778,5 +778,24 @@ class SimpresmaTest extends TestCase
         ])->assertSessionHasErrors(['nim']);
 
         $this->assertSame('2417020010', $mahasiswa->fresh()->nim);
+    }
+
+    public function test_prestasi_verified_by_admin_appears_verified_on_pimpinan_page(): void
+    {
+        $mahasiswa = $this->mahasiswa(['prodi' => 'Sistem Informasi']);
+        $prestasi = $this->prestasi($mahasiswa);
+
+        $this->actingAs($this->admin())
+            ->patch(route('admin.verifikasi.proses', $prestasi), [
+                'status_verifikasi' => 'terverifikasi', 'skor' => 100,
+            ])->assertRedirect();
+
+        $pimpinan = User::factory()->create(['role' => 'pimpinan']);
+
+        $this->actingAs($pimpinan)->get(route('pimpinan.prestasi.index'))
+            ->assertOk()
+            ->assertSee($prestasi->nama_prestasi)
+            ->assertSee('Terverifikasi')
+            ->assertDontSee('Menunggu Verifikasi');
     }
 }

@@ -14,8 +14,18 @@ class DashboardController extends Controller
     public function index(Request $request): View
     {
         $q = $request->input('q');
+        $prodi = $request->input('prodi');
+        $kategori = $request->input('kategori');
+        $tahun = $request->input('tahun');
 
         $baseQuery = Prestasi::query()
+            ->when($kategori, fn ($query) => $query->where('jenis_prestasi', $kategori))
+            ->when($tahun, fn ($query) => $query->where('tahun_perolehan', $tahun))
+            ->when($prodi, function ($query, $prodiTerpilih) {
+                $query->whereHas('mahasiswa', function ($m) use ($prodiTerpilih) {
+                    $m->whereRaw('LOWER(TRIM(prodi)) = ?', [strtolower(trim($prodiTerpilih))]);
+                });
+            })
             ->when($q, function ($query, $search) {
                 $query->where(function ($sub) use ($search) {
                     $sub->where('nama_prestasi', 'like', "%{$search}%")
@@ -53,8 +63,8 @@ class DashboardController extends Controller
             $tingkatData[$label] = (clone $baseQuery)->where('tingkat_prestasi', $key)->count();
         }
 
-        // 3. Tahun Perolehan (Bar chart per year)
-        $tahunData = Prestasi::query()
+        // 3. Tahun Perolehan (Bar chart per year, mengikuti filter aktif)
+        $tahunData = (clone $baseQuery)
             ->selectRaw('prestasi.tahun_perolehan, COUNT(DISTINCT prestasi.id) as total')
             ->groupBy('prestasi.tahun_perolehan')
             ->orderBy('prestasi.tahun_perolehan')
@@ -68,25 +78,31 @@ class DashboardController extends Controller
                 $tahunData[$y] = 0;
             }
         }
-        // 4. Program Studi (hanya prodi resmi FST)
-        $daftarProdiFST = [
-            'Matematika',
-            'Sistem Informasi',
-            'Aktuaria',
-        ];
+        // 4. Program Studi (daftar prodi mahasiswa yang terdaftar)
+        $prodiList = User::query()
+            ->where('role', 'mahasiswa')
+            ->whereNotNull('prodi')
+            ->distinct()
+            ->orderBy('prodi')
+            ->pluck('prodi');
 
         $prodiData = [];
 
-        foreach ($daftarProdiFST as $namaProdi) {
+        foreach ($prodiList as $namaProdi) {
             $prodiData[$namaProdi] = (clone $baseQuery)
                 ->whereHas('mahasiswa', function ($query) use ($namaProdi) {
                     $query->whereRaw(
                         'LOWER(TRIM(prodi)) = ?',
-                        [strtolower($namaProdi)]
+                        [strtolower(trim($namaProdi))]
                     );
                 })
                 ->count();
         }
+
+        $tahunList = Prestasi::query()
+            ->distinct()
+            ->orderByDesc('tahun_perolehan')
+            ->pluck('tahun_perolehan');
 
         return view('pimpinan.dashboard', compact(
             'totalPrestasi',
@@ -97,7 +113,12 @@ class DashboardController extends Controller
             'tingkatData',
             'tahunData',
             'prodiData',
-            'q'
+            'prodiList',
+            'tahunList',
+            'q',
+            'prodi',
+            'kategori',
+            'tahun'
         ));
     }
 

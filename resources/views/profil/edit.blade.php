@@ -12,7 +12,7 @@
                 @elseif($user->isAdmin())
                     Edit Profil Admin
                 @else
-                    Edit Profil Pemimpin
+                    Edit Profil Pimpinan Fakultas
                 @endif
             </h4>
             <p class="text-muted mb-0 small">Perbarui data identitas Anda yang tersimpan di dalam sistem</p>
@@ -120,10 +120,10 @@
                         </div>
 
                     @else
-                        <!-- Form Edit Profil Pemimpin -->
+                        <!-- Form Edit Profil Pimpinan Fakultas -->
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Nama Pemimpin <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-bold">Nama Pimpinan Fakultas <span class="text-danger">*</span></label>
                                 <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama', $user->nama) }}" required>
                                 @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>

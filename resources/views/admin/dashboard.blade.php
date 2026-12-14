@@ -28,7 +28,7 @@
                 </div>
                 <div>
                     <div class="stat-number">{{ $totalPrestasi }}</div>
-                    <div class="stat-label">Total Prestasi</div>
+                    <div class="stat-label">Perolehan Prestasi</div>
                 </div>
             </div>
         </div>
@@ -71,6 +71,56 @@
                     </div>
                 </div>
             </a>
+        </div>
+    </div>
+
+    <!-- Pembagian PPA / PPNA, bintang, dan aturan skor -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card h-100">
+                <div class="stat-icon olive">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ $prestasiAkademik }}</div>
+                    <div class="stat-label">Prestasi Akademik (PPA)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card h-100">
+                <div class="stat-icon" style="background: rgba(122, 28, 44, 0.12); color: #7a1c2c;">
+                    <i class="bi bi-palette-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ $prestasiNonAkademik }}</div>
+                    <div class="stat-label">Prestasi Non-Akademik (PPNA)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card h-100">
+                <div class="stat-icon warning">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number text-warning">{{ $totalBintang }}</div>
+                    <div class="stat-label">Total Bintang</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="content-card h-100 mb-0 py-3">
+                <h6 class="fw-bold mb-2" style="font-size: 13px;">Aturan Skor dan Bintang</h6>
+                <ul class="list-unstyled small mb-0">
+                    @foreach (\App\Models\Prestasi::PEROLEHAN as $kode => $label)
+                        <li class="d-flex justify-content-between">
+                            <span>{{ $label }}</span>
+                            <span class="fw-semibold">{{ \App\Models\Prestasi::SKOR_PERINGKAT[$kode] ?? 0 }} poin &middot; {{ (int) round((\App\Models\Prestasi::SKOR_PERINGKAT[$kode] ?? 0) / 10) }} bintang</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </div>
     </div>
 
@@ -155,7 +205,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 table-stack">
                 <thead class="table-light">
                     <tr>
                         <th style="font-size: 13px;">Mahasiswa</th>
@@ -164,27 +214,35 @@
                         <th style="font-size: 13px;">Tingkat</th>
                         <th style="font-size: 13px;">Tahun</th>
                         <th style="font-size: 13px;">Diajukan</th>
+                        <th style="font-size: 13px;">Bintang</th>
                         <th class="text-center" style="font-size: 13px;">Aksi Verifikasi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($menungguTerbaru as $p)
                         <tr>
-                            <td>
-                                <div class="fw-bold" style="color: #1e293b;">{{ $p->mahasiswa->nama ?? '-' }}</div>
-                                <small class="text-muted">NIM: {{ $p->mahasiswa->nim ?? '-' }} | {{ $p->mahasiswa->prodi ?? 'Sains & Teknologi' }}</small>
+                            <td data-label="Mahasiswa">
+                                <span>
+                                    <span class="fw-bold d-block" style="color: #1e293b;">{{ $p->mahasiswa->nama ?? '-' }}</span>
+                                    <small class="text-muted">NIM: {{ $p->mahasiswa->nim ?? '-' }} | {{ $p->mahasiswa->prodi ?? 'Sains & Teknologi' }}</small>
+                                </span>
                             </td>
-                            <td>
-                                <div class="fw-semibold text-truncate" style="max-width: 250px;">{{ $p->nama_prestasi }}</div>
-                                <small class="text-muted">{{ $p->perolehanLabel() }}</small>
+                            <td data-label="Nama Prestasi">
+                                <span class="fw-semibold">{{ $p->nama_prestasi }}</span>
                             </td>
-                            <td>
+                            <td data-label="Kategori">
                                 <span class="badge bg-light text-dark border">{{ $p->jenisLabel() }}</span>
                             </td>
-                            <td>{{ $p->tingkatLabel() }}</td>
-                            <td>{{ $p->tahun_perolehan }}</td>
-                            <td class="small text-muted">{{ $p->created_at->diffForHumans() }}</td>
-                            <td class="text-center">
+                            <td data-label="Tingkat">{{ $p->tingkatLabel() }}</td>
+                            <td data-label="Tahun">{{ $p->tahun_perolehan }}</td>
+                            <td class="small text-muted" data-label="Diajukan">{{ $p->created_at->diffForHumans() }}</td>
+                            <td data-label="Bintang">
+                                <span class="text-nowrap fw-semibold" style="color: #8a6d1f;">
+                                    <i class="bi bi-star-fill" style="color: #cfa83c;" aria-hidden="true"></i>
+                                    {{ $p->bintang() }}
+                                </span>
+                            </td>
+                            <td class="text-center" data-label="Aksi">
                                 <a href="{{ route('admin.verifikasi.show', $p) }}" class="btn btn-sm btn-olive px-3 rounded-pill fw-semibold shadow-sm">
                                     <i class="bi bi-check2-circle me-1"></i> Periksa & Verifikasi
                                 </a>
@@ -192,10 +250,98 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-4 text-muted">
+                            <td colspan="8" class="text-center py-4 text-muted">
                                 <i class="bi bi-check2-circle fs-2 text-success d-block mb-1"></i>
                                 Semua berkas prestasi sudah selesai diverifikasi. Tidak ada antrean baru.
                             </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Perkembangan prestasi dan sebaran mahasiswa -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="content-card h-100 mb-0">
+                <div class="content-card-header">
+                    <h5 class="content-card-title">
+                        <i class="bi bi-graph-up-arrow" style="color: var(--simpres-olive);"></i> Perkembangan Prestasi per Tahun
+                    </h5>
+                </div>
+                <div style="height: 260px;">
+                    <canvas id="chartTrenAdmin"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="content-card h-100 mb-0">
+                <div class="content-card-header">
+                    <h5 class="content-card-title">
+                        <i class="bi bi-person-x" style="color: var(--simpres-maroon);"></i> Mahasiswa Belum Berprestasi
+                    </h5>
+                    <span class="badge bg-light text-muted border">{{ $mahasiswaBelumBerprestasi->count() }} mahasiswa</span>
+                </div>
+                <div style="max-height: 260px; overflow-y: auto;">
+                    <ul class="list-group list-group-flush">
+                        @forelse ($mahasiswaBelumBerprestasi as $m)
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span>
+                                    <span class="fw-semibold d-block">{{ $m->nama }}</span>
+                                    <small class="text-muted">{{ $m->nim }} &middot; {{ $m->prodi ?? '-' }}</small>
+                                </span>
+                                <span class="badge bg-warning-subtle text-warning border">Belum ada prestasi terverifikasi</span>
+                            </li>
+                        @empty
+                            <li class="list-group-item px-0 text-muted">
+                                Semua mahasiswa sudah memiliki prestasi terverifikasi.
+                            </li>
+                        @endforelse
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="content-card-header">
+            <h5 class="content-card-title">
+                <i class="bi bi-award" style="color: var(--simpres-gold);"></i> Mahasiswa Berprestasi
+            </h5>
+            <span class="badge bg-light text-muted border">{{ $mahasiswaBerprestasiList->count() }} mahasiswa</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 table-stack">
+                <thead class="table-light">
+                    <tr>
+                        <th style="font-size: 13px;">Mahasiswa</th>
+                        <th style="font-size: 13px;">Program Studi</th>
+                        <th style="font-size: 13px;">Perolehan Terverifikasi</th>
+                        <th style="font-size: 13px;">Skor</th>
+                        <th style="font-size: 13px;">Bintang</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($mahasiswaBerprestasiList as $m)
+                        <tr>
+                            <td data-label="Mahasiswa">
+                                <span class="fw-bold d-block" style="color: #1e293b;">{{ $m->nama }}</span>
+                                <small class="text-muted">{{ $m->nim }}</small>
+                            </td>
+                            <td data-label="Program Studi">{{ $m->prodi ?? '-' }}</td>
+                            <td data-label="Perolehan">{{ $m->total_terverifikasi }} prestasi</td>
+                            <td data-label="Skor"><strong class="text-success">{{ $m->total_skor }}</strong></td>
+                            <td data-label="Bintang">
+                                <span class="text-nowrap fw-semibold" style="color: #8a6d1f;">
+                                    {{ $m->total_bintang }} <i class="bi bi-star-fill" style="color: #cfa83c;" aria-hidden="true"></i>
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">Belum ada mahasiswa berprestasi.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -232,6 +378,35 @@
                 }
             }
         });
+
+        // Chart Perkembangan per Tahun
+        const ctxTren = document.getElementById('chartTrenAdmin');
+        if (ctxTren) {
+            new Chart(ctxTren, {
+                type: 'line',
+                data: {
+                    labels: {!! json_encode(array_keys($trenTahunan)) !!},
+                    datasets: [{
+                        label: 'Prestasi Terverifikasi',
+                        data: {!! json_encode(array_values($trenTahunan)) !!},
+                        borderColor: '#5b6743',
+                        backgroundColor: 'rgba(91, 103, 67, 0.15)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
 
         // Chart Status
         const ctxStatus = document.getElementById('chartStatusAdmin').getContext('2d');

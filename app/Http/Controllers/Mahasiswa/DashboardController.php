@@ -26,22 +26,38 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Diagram Batang: Jumlah Prestasi Berdasarkan Kategori (Lap. hal 104)
-        $kategoriList = [
-            'akademik' => 'Akademik',
-            'non-akademik' => 'Non-Akademik',
-            'seni_budaya' => 'Seni & Budaya',
-            'olahraga' => 'Olahraga',
-            'teknologi_inovasi' => 'Teknologi & Inovasi',
-            'lainnya' => 'Lain-lain',
-        ];
+        $semuaPrestasi = (clone $prestasiQuery)->get();
 
+        // Pembagian PPA (akademik) dan PPNA (non-akademik).
+        $totalPPA = $semuaPrestasi->filter(fn (Prestasi $p) => $p->kelompok() === 'PPA')->count();
+        $totalPPNA = $totalPrestasi - $totalPPA;
+
+        // Bintang penghargaan: 10 poin = 1 bintang, hanya prestasi terverifikasi.
+        $totalBintang = $semuaPrestasi
+            ->where('status_verifikasi', 'terverifikasi')
+            ->sum(fn (Prestasi $p) => $p->bintang());
+
+        // Rekapitulasi prestasi: hanya jumlah Juara 1, Juara 2, dan Juara 3.
+        $rekapPerolehan = [];
+        foreach (['juara_1', 'juara_2', 'juara_3'] as $key) {
+            $rekapPerolehan[Prestasi::PEROLEHAN[$key]] = $semuaPrestasi->where('perolehan', $key)->count();
+        }
+
+        // Diagram batang: jumlah prestasi per kategori.
         $prestasiPerKategori = [];
-        foreach ($kategoriList as $key => $label) {
+        foreach (Prestasi::JENIS as $key => $label) {
             $prestasiPerKategori[$label] = (clone $prestasiQuery)->where('jenis_prestasi', $key)->count();
         }
 
-        // Pengumuman terbaru & notifikasi
+        // Tren perkembangan prestasi per tahun.
+        $trenTahunan = (clone $prestasiQuery)
+            ->selectRaw('tahun_perolehan, COUNT(*) as total')
+            ->groupBy('tahun_perolehan')
+            ->orderBy('tahun_perolehan')
+            ->pluck('total', 'tahun_perolehan')
+            ->toArray();
+
+        // Pengumuman terbaru & notifikasi.
         $pengumuman = Notifikasi::query()
             ->where('id_user', $user->id)
             ->latest()
@@ -56,7 +72,12 @@ class DashboardController extends Controller
             'perluPerbaikan',
             'riwayatPrestasi',
             'prestasiPerKategori',
-            'pengumuman'
+            'pengumuman',
+            'totalPPA',
+            'totalPPNA',
+            'totalBintang',
+            'rekapPerolehan',
+            'trenTahunan'
         ));
     }
 }

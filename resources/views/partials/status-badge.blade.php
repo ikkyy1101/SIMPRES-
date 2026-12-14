@@ -1,39 +1,31 @@
 @php
-    $st = 'menunggu';
+    $st = $status ?? null;
 
-    if (isset($prestasi)) {
-        if ($prestasi instanceof \Illuminate\Pagination\AbstractPaginator || $prestasi instanceof \Illuminate\Support\Collection) {
-            $st = 'menunggu';
+    if ($st === null && isset($prestasi)) {
+        if ($prestasi instanceof \Illuminate\Pagination\AbstractPaginator) {
+            $st = null;
         } elseif (is_object($prestasi)) {
-            if (isset($prestasi->status_verifikasi)) {
-                $st = $prestasi->status_verifikasi;
-            } elseif (method_exists($prestasi, 'getAttribute')) {
-                $st = $prestasi->getAttribute('status_verifikasi') ?? 'menunggu';
-            }
+            $st = $prestasi->status_verifikasi ?? null;
         } elseif (is_array($prestasi)) {
-            $st = $prestasi['status_verifikasi'] ?? 'menunggu';
+            $st = $prestasi['status_verifikasi'] ?? null;
         }
     }
 
-    if (!isset($prestasi) || (is_object($prestasi) && (method_exists($prestasi, 'count') && !isset($prestasi->status_verifikasi) && !method_exists($prestasi, 'getAttribute')))) {
-        // fallback
-    }
+    $st = $st ?: 'menunggu';
 
-    $st = $st ?? ($status ?? 'menunggu');
-
-    $badgeClass = match($st) {
+    $badgeClass = match ($st) {
         'terverifikasi' => 'success',
         'menunggu' => 'warning text-dark',
         'perlu_perbaikan' => 'danger',
         'ditolak' => 'secondary',
-        default => 'secondary'
+        default => 'secondary',
     };
-    $label = match($st) {
+    $label = match ($st) {
         'terverifikasi' => 'Terverifikasi',
         'menunggu' => 'Menunggu Verifikasi',
         'perlu_perbaikan' => 'Perlu Perbaikan',
         'ditolak' => 'Ditolak',
-        default => is_string($st) ? ucfirst(str_replace('_', ' ', $st)) : 'Menunggu'
+        default => is_string($st) ? ucfirst(str_replace('_', ' ', $st)) : 'Menunggu',
     };
 @endphp
 <span class="badge bg-{{ $badgeClass }} px-2 py-1 rounded-pill" style="font-size: 11px;">

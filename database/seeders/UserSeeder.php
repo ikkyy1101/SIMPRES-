@@ -128,7 +128,7 @@ class UserSeeder extends Seeder
                 'tempat_pelaksanaan' => 'Padang',
                 'deskripsi' => 'Kompetisi perancangan UI/UX tingkat mahasiswa nasional se-Indonesia.',
                 'status_verifikasi' => 'terverifikasi',
-                'skor' => 95.00,
+                'skor' => 100.00,
                 'id_admin' => $adminData->id,
                 'diverifikasi_pada' => now()->subDays(5),
             ]
@@ -155,7 +155,7 @@ class UserSeeder extends Seeder
                 'tempat_pelaksanaan' => 'Padang',
                 'deskripsi' => 'Karya tulis penerapan Internet of Things di bidang pertanian.',
                 'status_verifikasi' => 'terverifikasi',
-                'skor' => 88.00,
+                'skor' => 80.00,
                 'id_admin' => $adminData->id,
                 'diverifikasi_pada' => now()->subDays(10),
             ]
@@ -164,7 +164,7 @@ class UserSeeder extends Seeder
         $p3 = Prestasi::updateOrCreate(
             ['nama_prestasi' => 'Hackathon Inovasi Sistem Cerdas', 'id_mahasiswa' => $mhsAlya->id],
             [
-                'jenis_prestasi' => 'teknologi_inovasi',
+                'jenis_prestasi' => 'karya_tulis_ilmiah',
                 'tingkat_prestasi' => 'nasional',
                 'perolehan' => 'juara_3',
                 'tahun_perolehan' => 2024,
@@ -172,25 +172,29 @@ class UserSeeder extends Seeder
                 'penyelenggara' => 'Kementerian Komunikasi dan Informatika',
                 'tempat_pelaksanaan' => 'Jakarta',
                 'deskripsi' => 'Membangun purwarupa aplikasi pemantau bencana berbasis AI.',
-                'status_verifikasi' => 'menunggu',
-                'skor' => null,
+                'status_verifikasi' => 'terverifikasi',
+                'skor' => 60.00,
+                'id_admin' => $adminData->id,
+                'diverifikasi_pada' => now()->subDays(7),
             ]
         );
 
         $p4 = Prestasi::updateOrCreate(
             ['nama_prestasi' => 'Festival Tari Kreasi Tradisional Minang', 'id_mahasiswa' => $mhsAlya->id],
             [
-                'jenis_prestasi' => 'seni_budaya',
-                'tingkat_prestasi' => 'daerah',
+                'jenis_prestasi' => 'budaya',
+                'tingkat_prestasi' => 'provinsi',
                 'perolehan' => 'harapan',
                 'tahun_perolehan' => 2023,
                 'tahun_penyelenggaraan' => 2023,
                 'penyelenggara' => 'Dinas Kebudayaan Sumatera Barat',
                 'tempat_pelaksanaan' => 'Padang',
                 'deskripsi' => 'Penampilan grup tari tradisional kontemporer.',
-                'status_verifikasi' => 'perlu_perbaikan',
-                'catatan_revisi' => 'Mohon unggah file sertifikat yang lebih jelas/tidak buram dan cantumkan surat tugas pengiriman delegasi.',
+                'status_verifikasi' => 'terverifikasi',
+                'skor' => 40.00,
+                'catatan_revisi' => null,
                 'id_admin' => $adminData->id,
+                'diverifikasi_pada' => now()->subDays(20),
             ]
         );
 
@@ -199,7 +203,7 @@ class UserSeeder extends Seeder
             ['id_user' => $mhsAlya->id, 'id_prestasi' => $p1->id],
             [
                 'judul' => 'Prestasi Berhasil Diverifikasi',
-                'pesan' => 'Pengajuan prestasi "Lomba Desain UI/UX Mahasiswa Nasional" telah diverifikasi dengan skor 95.00.',
+                'pesan' => 'Pengajuan prestasi "Lomba Desain UI/UX Mahasiswa Nasional" telah diverifikasi dengan skor 100.00.',
                 'dibaca_pada' => now(),
             ]
         );
@@ -207,8 +211,8 @@ class UserSeeder extends Seeder
         Notifikasi::updateOrCreate(
             ['id_user' => $mhsAlya->id, 'id_prestasi' => $p4->id],
             [
-                'judul' => 'Perbaikan Dokumen Diperlukan',
-                'pesan' => 'Catatan Admin: Mohon unggah file sertifikat yang lebih jelas/tidak buram dan cantumkan surat tugas delegasi.',
+                'judul' => 'Prestasi Berhasil Diverifikasi',
+                'pesan' => 'Pengajuan prestasi "Festival Tari Kreasi Tradisional Minang" telah diverifikasi dengan skor 40.00.',
                 'dibaca_pada' => null,
             ]
         );
@@ -216,27 +220,27 @@ class UserSeeder extends Seeder
         Notifikasi::updateOrCreate(
             ['id_user' => $mhsAlya->id, 'id_prestasi' => $p3->id],
             [
-                'judul' => 'Pengajuan Berhasil Dikirim',
-                'pesan' => 'Pengajuan "Hackathon Inovasi Sistem Cerdas" berhasil disimpan dan sedang menunggu verifikasi.',
+                'judul' => 'Prestasi Berhasil Diverifikasi',
+                'pesan' => 'Pengajuan prestasi "Hackathon Inovasi Sistem Cerdas" telah diverifikasi dengan skor 60.00.',
                 'dibaca_pada' => null,
             ]
         );
 
         // Prestasi tambahan untuk statistik grafik (tahun 2020 s.d. 2025 dan lintas kategori)
         $dataTambahan = [
-            ['nama' => 'Turnamen Futsal Pomda Sumbar', 'jenis' => 'olahraga', 'tingkat' => 'daerah', 'perolehan' => 'juara_1', 'tahun' => 2024, 'skor' => 85, 'status' => 'terverifikasi', 'peny' => 'BAPOMI'],
-            ['nama' => 'Olimpiade Sains Matematika Nasional', 'jenis' => 'akademik', 'tingkat' => 'nasional', 'perolehan' => 'juara_2', 'tahun' => 2023, 'skor' => 90, 'status' => 'terverifikasi', 'peny' => 'Puspresnas'],
-            ['nama' => 'Lomba Fotografi Alam Terbuka', 'jenis' => 'seni_budaya', 'tingkat' => 'lokal', 'perolehan' => 'juara_3', 'tahun' => 2023, 'skor' => 78, 'status' => 'terverifikasi', 'peny' => 'UKM Seni'],
-            ['nama' => 'International Student IoT Expo', 'jenis' => 'teknologi_inovasi', 'tingkat' => 'internasional', 'perolehan' => 'finalis', 'tahun' => 2024, 'skor' => 92, 'status' => 'terverifikasi', 'peny' => 'IEEE Student Branch'],
-            ['nama' => 'Kejuaraan Pencak Silat Daerah', 'jenis' => 'olahraga', 'tingkat' => 'daerah', 'perolehan' => 'juara_1', 'tahun' => 2022, 'skor' => 84, 'status' => 'terverifikasi', 'peny' => 'IPSI Sumbar'],
-            ['nama' => 'Kompetisi Debat Bahasa Arab Nasional', 'jenis' => 'non-akademik', 'tingkat' => 'nasional', 'perolehan' => 'juara_1', 'tahun' => 2023, 'skor' => 89, 'status' => 'terverifikasi', 'peny' => 'UIN Maulana Malik Ibrahim'],
-            ['nama' => 'Lomba Startup Mahasiswa Digital', 'jenis' => 'teknologi_inovasi', 'tingkat' => 'nasional', 'perolehan' => 'juara_2', 'tahun' => 2022, 'skor' => 87, 'status' => 'terverifikasi', 'peny' => 'Kemenkop UKM'],
-            ['nama' => 'National English Speech Contest', 'jenis' => 'non-akademik', 'tingkat' => 'nasional', 'perolehan' => 'partisipasi', 'tahun' => 2021, 'skor' => 70, 'status' => 'terverifikasi', 'peny' => 'Universitas Indonesia'],
-            ['nama' => 'Pekan Ilmiah Fisika Terapan', 'jenis' => 'akademik', 'tingkat' => 'nasional', 'perolehan' => 'juara_3', 'tahun' => 2021, 'skor' => 82, 'status' => 'terverifikasi', 'peny' => 'UNP'],
-            ['nama' => 'Lomba Paduan Suara Mahasiswa', 'jenis' => 'seni_budaya', 'tingkat' => 'lokal', 'perolehan' => 'harapan', 'tahun' => 2020, 'skor' => 75, 'status' => 'terverifikasi', 'peny' => 'UIN Imam Bonjol'],
-            ['nama' => 'Turnamen Badminton FST Cup', 'jenis' => 'olahraga', 'tingkat' => 'lokal', 'perolehan' => 'juara_2', 'tahun' => 2020, 'skor' => 76, 'status' => 'terverifikasi', 'peny' => 'DEMA FST'],
-            ['nama' => 'Paper Presentation Bio-Conservation', 'jenis' => 'akademik', 'tingkat' => 'internasional', 'perolehan' => 'partisipasi', 'tahun' => 2025, 'skor' => 85, 'status' => 'terverifikasi', 'peny' => 'ASEAN Bio Society'],
-            ['nama' => 'Lomba Esai Lingkungan Hidup', 'jenis' => 'lainnya', 'tingkat' => 'daerah', 'perolehan' => 'juara_3', 'tahun' => 2025, 'skor' => 80, 'status' => 'terverifikasi', 'peny' => 'DLH Sumbar'],
+            ['nama' => 'Turnamen Futsal Pomda Sumbar', 'jenis' => 'olahraga', 'tingkat' => 'provinsi', 'perolehan' => 'juara_1', 'tahun' => 2024, 'peny' => 'BAPOMI'],
+            ['nama' => 'Olimpiade Sains Matematika Nasional', 'jenis' => 'akademik', 'tingkat' => 'nasional', 'perolehan' => 'juara_2', 'tahun' => 2023, 'peny' => 'Puspresnas'],
+            ['nama' => 'Lomba Fotografi Alam Terbuka', 'jenis' => 'seni', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'juara_3', 'tahun' => 2023, 'peny' => 'UKM Seni'],
+            ['nama' => 'International Student IoT Expo', 'jenis' => 'karya_tulis_ilmiah', 'tingkat' => 'internasional', 'perolehan' => 'finalis', 'tahun' => 2024, 'peny' => 'IEEE Student Branch'],
+            ['nama' => 'Kejuaraan Pencak Silat Daerah', 'jenis' => 'olahraga', 'tingkat' => 'provinsi', 'perolehan' => 'juara_1', 'tahun' => 2022, 'peny' => 'IPSI Sumbar'],
+            ['nama' => 'Kompetisi Debat Bahasa Arab Nasional', 'jenis' => 'keagamaan', 'tingkat' => 'nasional', 'perolehan' => 'juara_1', 'tahun' => 2023, 'peny' => 'UIN Maulana Malik Ibrahim'],
+            ['nama' => 'Lomba Startup Mahasiswa Digital', 'jenis' => 'karya_tulis_ilmiah', 'tingkat' => 'nasional', 'perolehan' => 'juara_2', 'tahun' => 2022, 'peny' => 'Kemenkop UKM'],
+            ['nama' => 'National English Speech Contest', 'jenis' => 'keagamaan', 'tingkat' => 'nasional', 'perolehan' => 'finalis', 'tahun' => 2021, 'peny' => 'Universitas Indonesia'],
+            ['nama' => 'Pekan Ilmiah Fisika Terapan', 'jenis' => 'akademik', 'tingkat' => 'nasional', 'perolehan' => 'juara_3', 'tahun' => 2021, 'peny' => 'UNP'],
+            ['nama' => 'Lomba Paduan Suara Mahasiswa', 'jenis' => 'seni', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'harapan', 'tahun' => 2020, 'peny' => 'UIN Imam Bonjol'],
+            ['nama' => 'Turnamen Badminton FST Cup', 'jenis' => 'olahraga', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'juara_2', 'tahun' => 2020, 'peny' => 'DEMA FST'],
+            ['nama' => 'Paper Presentation Bio-Conservation', 'jenis' => 'akademik', 'tingkat' => 'internasional', 'perolehan' => 'finalis', 'tahun' => 2025, 'peny' => 'ASEAN Bio Society'],
+            ['nama' => 'Lomba Esai Lingkungan Hidup', 'jenis' => 'karya_tulis_ilmiah', 'tingkat' => 'provinsi', 'perolehan' => 'juara_3', 'tahun' => 2025, 'peny' => 'DLH Sumbar'],
         ];
 
         foreach ($dataTambahan as $idx => $dt) {
@@ -253,8 +257,8 @@ class UserSeeder extends Seeder
                     'penyelenggara' => $dt['peny'],
                     'tempat_pelaksanaan' => 'Kampus / Daring',
                     'deskripsi' => 'Partisipasi dan perolehan penghargaan pada event.',
-                    'status_verifikasi' => $dt['status'],
-                    'skor' => $dt['skor'],
+                    'status_verifikasi' => 'terverifikasi',
+                    'skor' => Prestasi::SKOR_PERINGKAT[$dt['perolehan']],
                     'id_admin' => $adminData->id,
                     'diverifikasi_pada' => now()->subMonths(rand(1, 24)),
                 ]

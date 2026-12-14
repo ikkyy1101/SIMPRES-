@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Dashboard Pimpinan')
+@section('title', 'Dashboard Pimpinan Fakultas')
 
 @section('content')
     <!-- Header Selamat Datang Pimpinan -->
@@ -8,7 +8,7 @@
         <div>
             <div class="d-flex align-items-center gap-2 mb-1">
                 <span class="badge bg-warning text-dark px-2 py-1 rounded-pill fw-semibold" style="font-size: 11px;">
-                    <i class="bi bi-shield-check"></i> Pemimpin Fakultas
+                    <i class="bi bi-shield-check"></i> Pimpinan Fakultas
                 </span>
                 <span class="text-muted small">Fakultas Sains dan Teknologi</span>
             </div>
@@ -26,7 +26,57 @@
                 <i class="bi bi-file-earmark-bar-graph"></i>
                 <span>Data Prestasi</span>
             </a>
+            <a href="{{ route('profil.edit') }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+                <i class="bi bi-person-gear"></i>
+                <span>Kelola Profil</span>
+            </a>
         </div>
+    </div>
+
+    <!-- Pencarian dan filter -->
+    <div class="content-card mb-4">
+        <form method="GET" action="{{ route('pimpinan.dashboard') }}" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-muted mb-1" for="q">Cari Nama</label>
+                <input type="search" id="q" name="q" value="{{ $q }}" class="form-control form-control-sm"
+                    placeholder="Nama mahasiswa, NIM, atau nama prestasi">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted mb-1" for="prodi">Program Studi</label>
+                <select id="prodi" name="prodi" class="form-select form-select-sm">
+                    <option value="">Semua Prodi</option>
+                    @foreach ($prodiList as $pr)
+                        <option value="{{ $pr }}" @selected(strtolower($prodi ?? '') === strtolower($pr))>{{ $pr }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted mb-1" for="kategori">Kategori</label>
+                <select id="kategori" name="kategori" class="form-select form-select-sm">
+                    <option value="">Semua Kategori</option>
+                    @foreach (\App\Models\Prestasi::JENIS as $k => $label)
+                        <option value="{{ $k }}" @selected($kategori === $k)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted mb-1" for="tahun">Tahun</label>
+                <select id="tahun" name="tahun" class="form-select form-select-sm">
+                    <option value="">Semua Tahun</option>
+                    @foreach ($tahunList as $th)
+                        <option value="{{ $th }}" @selected((string) $tahun === (string) $th)>{{ $th }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-olive btn-sm">
+                    <i class="bi bi-search"></i> Cari
+                </button>
+                @if ($q || $prodi || $kategori || $tahun)
+                    <a href="{{ route('pimpinan.dashboard') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                @endif
+            </div>
+        </form>
     </div>
 
     <!-- 4 Stat Cards Utama (Lap. hal. 127) -->
@@ -169,7 +219,7 @@
                     <i class="bi bi-info-circle-fill fs-3" style="color: var(--simpres-olive);"></i>
                 </div>
                 <div>
-                    <h5 class="fw-bold mb-1">Akses Pemimpin Fakultas (Read-Only)</h5>
+                    <h5 class="fw-bold mb-1">Akses Pimpinan Fakultas (Read-Only)</h5>
                     <p class="text-muted small mb-0">
                         Anda dapat memantau capaian mahasiswa secara menyeluruh, melihat rekapitulasi data, serta mengunduh laporan format Excel untuk kebutuhan akreditasi & pelaporan fakultas.
                     </p>

@@ -16,18 +16,28 @@ class Prestasi extends Model
 
     public const JENIS = [
         'akademik' => 'Akademik',
-        'non-akademik' => 'Non-Akademik',
-        'seni_budaya' => 'Seni dan Budaya',
+        'keagamaan' => 'Keagamaan',
+        'seni' => 'Seni',
+        'budaya' => 'Budaya',
+        'karya_tulis_ilmiah' => 'Karya Tulis Ilmiah',
         'olahraga' => 'Olahraga',
-        'teknologi_inovasi' => 'Teknologi dan Inovasi',
-        'lainnya' => 'Lain-lain',
     ];
 
+    /** Kelompok PPA (akademik) dan PPNA (non-akademik). */
+    public const KELOMPOK = [
+        'PPA' => 'Prestasi Akademik (PPA)',
+        'PPNA' => 'Prestasi Non-Akademik (PPNA)',
+    ];
+
+    /** Jenis prestasi yang termasuk kelompok PPA. */
+    public const JENIS_PPA = ['akademik'];
+
     public const TINGKAT = [
-        'lokal' => 'Lokal / Perguruan Tinggi',
-        'daerah' => 'Daerah / Provinsi',
-        'nasional' => 'Nasional',
         'internasional' => 'Internasional',
+        'nasional' => 'Nasional',
+        'provinsi' => 'Provinsi',
+        'kabupaten_kota' => 'Kabupaten/Kota',
+        'kecamatan' => 'Kecamatan',
     ];
 
     public const PEROLEHAN = [
@@ -36,8 +46,20 @@ class Prestasi extends Model
         'juara_3' => 'Juara 3',
         'harapan' => 'Juara Harapan',
         'finalis' => 'Finalis',
-        'partisipasi' => 'Partisipasi',
         'lainnya' => 'Peringkat Lainnya',
+    ];
+
+    /**
+     * Skor tetap per peringkat. Juara 1 mendapat skor penuh 100 pada
+     * semua tingkat kejuaraan, tiap 10 poin bernilai 1 bintang.
+     */
+    public const SKOR_PERINGKAT = [
+        'juara_1' => 100,
+        'juara_2' => 80,
+        'juara_3' => 60,
+        'harapan' => 40,
+        'finalis' => 20,
+        'lainnya' => 10,
     ];
 
     public const STATUS = [
@@ -146,6 +168,36 @@ class Prestasi extends Model
         return $this->skor === null
             ? '-'
             : number_format((float) $this->skor, 2, ',', '.');
+    }
+
+    public function kelompok(): string
+    {
+        return in_array($this->jenis_prestasi, self::JENIS_PPA, true) ? 'PPA' : 'PPNA';
+    }
+
+    public function kelompokLabel(): string
+    {
+        return self::KELOMPOK[$this->kelompok()];
+    }
+
+    /** Skor acuan dari peringkat bila admin belum memberi skor. */
+    public function skorAcuan(): int
+    {
+        return self::SKOR_PERINGKAT[$this->perolehan] ?? 0;
+    }
+
+    /** Skor yang dipakai untuk bintang: skor admin, atau skor acuan peringkat. */
+    public function skorEfektif(): int
+    {
+        return $this->skor === null
+            ? $this->skorAcuan()
+            : (int) round((float) $this->skor);
+    }
+
+    /** Bintang penghargaan: 10 poin = 1 bintang, maksimal 10. */
+    public function bintang(): int
+    {
+        return (int) min(10, round($this->skorEfektif() / 10));
     }
 
     /* ---------------- Scope pencarian & filter ---------------- */

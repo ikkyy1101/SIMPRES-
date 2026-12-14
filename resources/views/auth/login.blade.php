@@ -442,7 +442,7 @@
                         <select name="role" id="role" class="form-select form-select-login @error('role') is-invalid @enderror" required>
                             <option value="mahasiswa" @selected(request('role') === 'mahasiswa' || old('role') === 'mahasiswa')>Mahasiswa</option>
                             <option value="admin" @selected(request('role') === 'admin' || old('role') === 'admin')>Admin</option>
-                            <option value="pimpinan" @selected(request('role') === 'pimpinan' || old('role') === 'pimpinan')>Pemimpin</option>
+                            <option value="pimpinan" @selected(request('role') === 'pimpinan' || old('role') === 'pimpinan')>Pimpinan Fakultas</option>
                         </select>
                     </div>
                 </div>

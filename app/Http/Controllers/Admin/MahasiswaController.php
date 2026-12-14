@@ -23,8 +23,10 @@ class MahasiswaController extends Controller
             'prodi' => ['nullable', 'string', Rule::in(User::PROGRAM_STUDI)],
         ]);
 
+        // Hanya mahasiswa yang sudah punya prestasi.
         $mahasiswa = User::query()
             ->where('role', 'mahasiswa')
+            ->has('prestasi')
             ->when($f['prodi'] ?? null, function ($q, $p) {
                 $q->whereRaw('LOWER(TRIM(prodi)) = ?', [strtolower(trim($p))]);
             })

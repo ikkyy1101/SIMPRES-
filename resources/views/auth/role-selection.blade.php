@@ -401,7 +401,7 @@
                 </div>
             </div>
 
-            <!-- Kartu Peran 3: Pemimpin -->
+            <!-- Kartu Peran 3: Pimpinan Fakultas -->
             <div class="role-card-figma position-relative">
                 <a href="{{ route('login', ['role' => 'pimpinan']) }}" class="text-decoration-none text-dark flex-grow-1 d-flex align-items-center">
                     <div class="role-card-info">
@@ -409,7 +409,7 @@
                             <i class="bi bi-graph-up-arrow"></i>
                         </div>
                         <div>
-                            <div class="role-name-text">Pemimpin</div>
+                            <div class="role-name-text">Pimpinan Fakultas</div>
                             <p class="role-desc-text">Akses visual analitik capaian prestasi dan laporan rekapitulasi</p>
                         </div>
                     </div>
@@ -418,7 +418,7 @@
                     <form action="{{ route('login.quick', ['role' => 'pimpinan']) }}" method="POST">
                         @csrf
                         <button type="submit" class="btn btn-sm text-white px-3 py-2 rounded-3 shadow-sm d-flex align-items-center gap-1"
-                                style="background-color: #535020; font-size: 12px; font-weight: 600;" title="Login langsung sebagai Pemimpin (Selvia P.)">
+                                style="background-color: #535020; font-size: 12px; font-weight: 600;" title="Login langsung sebagai Pimpinan Fakultas (Selvia P.)">
                             <i class="bi bi-lightning-charge-fill text-warning"></i>
                             <span>Login Cepat</span>
                         </button>

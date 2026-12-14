@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Rekapitulasi Prestasi - Pimpinan')
+@section('title', 'Rekapitulasi Prestasi - Pimpinan Fakultas')
 
 @section('content')
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">

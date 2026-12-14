@@ -12,7 +12,7 @@
                 @elseif($user->isAdmin())
                     Profil Admin
                 @else
-                    Profil Pemimpin Fakultas
+                    Profil Pimpinan Fakultas
                 @endif
             </h4>
 
@@ -183,11 +183,11 @@
 
                 @else
 
-                    <!-- Identitas Pemimpin Fakultas -->
+                    <!-- Identitas Pimpinan Fakultas -->
                     <div class="row g-3">
 
                         <div class="col-sm-6">
-                            <label class="text-muted small">Nama Pemimpin</label>
+                            <label class="text-muted small">Nama Pimpinan Fakultas</label>
                             <div class="fw-bold fs-6">{{ $user->nama }}</div>
                         </div>
 

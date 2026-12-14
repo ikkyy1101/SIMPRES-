@@ -38,6 +38,14 @@ class DashboardController extends Controller
         $perluPerbaikan = (clone $baseQuery)->where('status_verifikasi', 'perlu_perbaikan')->count();
         $terverifikasi = (clone $baseQuery)->where('status_verifikasi', 'terverifikasi')->count();
 
+        // Pembagian PPA (akademik) dan PPNA (non-akademik).
+        $prestasiAkademik = (clone $baseQuery)->whereIn('jenis_prestasi', Prestasi::JENIS_PPA)->count();
+        $prestasiNonAkademik = $totalPrestasi - $prestasiAkademik;
+
+        // Bintang penghargaan: 10 poin = 1 bintang, hanya prestasi terverifikasi.
+        $semuaPrestasi = (clone $baseQuery)->where('status_verifikasi', 'terverifikasi')->get();
+        $totalBintang = $semuaPrestasi->sum(fn (Prestasi $p) => $p->bintang());
+
         // 1. Donut Chart: Prestasi per Kategori
         $kategoriList = Prestasi::JENIS;
         $kategoriCounts = [];
@@ -69,6 +77,42 @@ class DashboardController extends Controller
             ],
         ];
 
+        // Perkembangan prestasi terverifikasi per tahun.
+        $trenTahunan = Prestasi::query()
+            ->where('status_verifikasi', 'terverifikasi')
+            ->selectRaw('tahun_perolehan, COUNT(*) as total')
+            ->groupBy('tahun_perolehan')
+            ->orderBy('tahun_perolehan')
+            ->pluck('total', 'tahun_perolehan')
+            ->toArray();
+
+        // Mahasiswa berprestasi (punya prestasi terverifikasi) dan yang belum.
+        $mahasiswaBerprestasiList = User::query()
+            ->where('role', 'mahasiswa')
+            ->whereHas('prestasi', fn ($b) => $b->where('status_verifikasi', 'terverifikasi'))
+            ->withCount(['prestasi as total_terverifikasi' => fn ($b) => $b->where('status_verifikasi', 'terverifikasi')])
+            ->get()
+            ->map(function (User $m) {
+                $m->total_skor = $m->prestasi()
+                    ->where('status_verifikasi', 'terverifikasi')
+                    ->get()
+                    ->sum(fn (Prestasi $p) => $p->skorEfektif());
+                $m->total_bintang = $m->prestasi()
+                    ->where('status_verifikasi', 'terverifikasi')
+                    ->get()
+                    ->sum(fn (Prestasi $p) => $p->bintang());
+
+                return $m;
+            })
+            ->sortByDesc('total_skor')
+            ->values();
+
+        $mahasiswaBelumBerprestasi = User::query()
+            ->where('role', 'mahasiswa')
+            ->whereDoesntHave('prestasi', fn ($b) => $b->where('status_verifikasi', 'terverifikasi'))
+            ->orderBy('nama')
+            ->get();
+
         // 5 Prestasi terbaru yang menunggu verifikasi
         $menungguTerbaru = (clone $baseQuery)
             ->with('mahasiswa:id,nama,nim,prodi')
@@ -83,9 +127,15 @@ class DashboardController extends Controller
             'dalamProses',
             'perluPerbaikan',
             'terverifikasi',
+            'prestasiAkademik',
+            'prestasiNonAkademik',
+            'totalBintang',
             'kategoriCounts',
             'statusCounts',
             'menungguTerbaru',
+            'trenTahunan',
+            'mahasiswaBerprestasiList',
+            'mahasiswaBelumBerprestasi',
             'q'
         ));
     }

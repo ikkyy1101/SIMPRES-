@@ -4,7 +4,10 @@
 
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <h1 class="h4 mb-0">Data Mahasiswa</h1>
+        <div>
+            <h1 class="h4 mb-0">Data Mahasiswa Berprestasi</h1>
+            <p class="text-muted small mb-0">Hanya mahasiswa yang sudah memiliki prestasi tercatat.</p>
+        </div>
     </div>
 
     <form method="GET" class="row g-2 mb-3">
@@ -50,7 +53,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">Data mahasiswa tidak ditemukan.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada mahasiswa yang memiliki prestasi.</td></tr>
                     @endforelse
                 </tbody>
             </table>

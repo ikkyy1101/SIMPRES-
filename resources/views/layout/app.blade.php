@@ -235,6 +235,11 @@
             gap: 16px;
         }
 
+        .stat-card > div {
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+
         .stat-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
@@ -441,17 +446,131 @@
             margin: 0 auto 16px;
         }
 
+        /* Tabel bertumpuk di layar kecil: semua kolom tetap terlihat tanpa geser ke samping */
+        @media (max-width: 767.98px) {
+            .table-responsive .table-stack {
+                min-width: 0;
+            }
+
+            .table-stack thead {
+                display: none;
+            }
+
+            .table-stack tbody tr {
+                display: block;
+                padding: 10px 0 14px;
+                border-bottom: 1px solid #eef2f6;
+            }
+
+            .table-stack tbody tr:last-child {
+                border-bottom: 0;
+            }
+
+            .table-stack tbody td {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 12px;
+                width: 100%;
+                padding: 5px 0;
+                border: 0;
+                text-align: right;
+            }
+
+            .table-stack tbody td::before {
+                content: attr(data-label);
+                flex: 0 0 40%;
+                text-align: left;
+                font-weight: 600;
+                font-size: 12px;
+                color: #64748b;
+            }
+
+            .table-stack tbody td:not([data-label])::before {
+                content: none;
+            }
+
+            .table-stack tbody td[colspan] {
+                display: block;
+                text-align: center;
+            }
+
+            .table-stack tbody td .text-truncate {
+                max-width: none !important;
+                white-space: normal;
+            }
+
+            .table-stack tbody td[data-label="Aksi"] .btn {
+                min-width: 44px;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
         /* Mobile Responsive */
         @media (max-width: 991.98px) {
             .sidebar {
                 transform: translateX(-100%);
+                width: min(280px, 84vw);
+                transition: transform 0.25s ease;
             }
             .sidebar.show {
                 transform: translateX(0);
             }
             .main-wrapper {
                 margin-left: 0;
+                padding: 16px 16px 40px;
+            }
+            .sidebar-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 1035;
+                background: rgba(16, 14, 14, 0.45);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.25s ease, visibility 0.25s ease;
+            }
+            .sidebar-backdrop.show {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            /* Baris tombol dan menu atas tidak melewati tepi layar */
+            .main-wrapper .d-flex.gap-1,
+            .main-wrapper .d-flex.gap-2,
+            .main-wrapper .d-flex.gap-3 {
+                flex-wrap: wrap;
+            }
+            .content-card {
                 padding: 16px;
+            }
+            .content-card-header {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 14px;
+                gap: 10px;
+            }
+            .stat-icon {
+                width: 42px;
+                height: 42px;
+                font-size: 20px;
+                border-radius: 10px;
+            }
+            .stat-number {
+                font-size: 22px;
+            }
+            .stat-label {
+                font-size: 12px;
+                line-height: 1.3;
+            }
+            .topbar {
+                margin-bottom: 16px;
             }
         }
     </style>
@@ -483,7 +602,7 @@
                         @if(auth()->user()->isAdmin())
                             <span class="badge bg-white text-dark py-1 px-2" style="font-size: 10px;">Admin</span>
                         @elseif(auth()->user()->isPimpinan())
-                            <span class="badge bg-warning text-dark py-1 px-2" style="font-size: 10px;">Pemimpin</span>
+                            <span class="badge bg-warning text-dark py-1 px-2" style="font-size: 10px;">Pimpinan Fakultas</span>
                         @else
                             <span class="badge bg-light text-dark py-1 px-2" style="font-size: 10px;">Mahasiswa</span>
                         @endif
@@ -510,7 +629,7 @@
                         <i class="bi bi-images"></i> <span>Upload Dokumentasi</span>
                     </a>
                     <a href="{{ route('mahasiswa.prestasi.index') }}" class="nav-link @if(request()->routeIs('mahasiswa.prestasi.index', 'mahasiswa.prestasi.show', 'mahasiswa.prestasi.edit')) active @endif">
-                        <i class="bi bi-clock-history"></i> <span>Riwayat Prestasi</span>
+                        <i class="bi bi-clipboard-data"></i> <span>Rekapitulasi Prestasi</span>
                     </a>
                     <a href="{{ route('mahasiswa.notifikasi.index') }}" class="nav-link @if(request()->routeIs('mahasiswa.notifikasi.*')) active @endif">
                         <i class="bi bi-bell"></i> <span>Notifikasi</span>
@@ -543,7 +662,7 @@
                 @elseif(auth()->user()->isPimpinan())
                     <!-- Menu Pimpinan (Lap. hal. 127-128) -->
                     <a href="{{ route('pimpinan.dashboard') }}" class="nav-link @if(request()->routeIs('pimpinan.dashboard')) active @endif">
-                        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                        <i class="bi bi-speedometer2"></i> <span>Dashboard Pimpinan Fakultas</span>
                     </a>
                     <a href="{{ route('pimpinan.rekapitulasi') }}" class="nav-link @if(request()->routeIs('pimpinan.rekapitulasi')) active @endif">
                         <i class="bi bi-pie-chart"></i> <span>Rekapitulasi</span>
@@ -564,12 +683,13 @@
                 </button>
             </div>
         </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
         <!-- Main Content Area -->
         <div class="main-wrapper">
             <!-- Topbar Header -->
             <div class="topbar">
-                <button class="btn btn-outline-secondary d-lg-none" type="button" onclick="document.getElementById('sidebarNav').classList.toggle('show')">
+                <button class="btn btn-outline-secondary d-lg-none" type="button" id="sidebarToggle" aria-controls="sidebarNav" aria-expanded="false" aria-label="Buka menu navigasi">
                     <i class="bi bi-list fs-5"></i>
                 </button>
 
@@ -653,6 +773,44 @@
     @endauth
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Menu sidebar untuk layar kecil: buka, tutup lewat latar, Escape, atau pilih menu.
+        (function () {
+            const sidebar = document.getElementById('sidebarNav');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const toggle = document.getElementById('sidebarToggle');
+
+            if (!sidebar || !backdrop || !toggle) {
+                return;
+            }
+
+            function setSidebar(open) {
+                sidebar.classList.toggle('show', open);
+                backdrop.classList.toggle('show', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            toggle.addEventListener('click', function () {
+                setSidebar(!sidebar.classList.contains('show'));
+            });
+
+            backdrop.addEventListener('click', function () {
+                setSidebar(false);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    setSidebar(false);
+                }
+            });
+
+            sidebar.querySelectorAll('.nav-link').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    setSidebar(false);
+                });
+            });
+        })();
+    </script>
     @stack('scripts')
 </body>
 
