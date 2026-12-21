@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -25,34 +26,30 @@ class AuthController extends Controller
                     ->orWhere('email', $login)
                     ->orWhere('nim', $login);
             })
-            ->where('role', $data['role'])
             ->first();
 
-        if (
-            ! $user ||
-            ! Auth::attempt([
-                'username' => $user->username,
-                'password' => $data['password'],
-            ])
-        ) {
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
             return back()
                 ->withErrors([
-                    'login' => 'Username, email, NIM, password, atau role salah.',
+                    'login' => 'Username, email, NIM, atau password salah.',
                 ])
-                ->onlyInput('login', 'role');
+                ->onlyInput('login');
         }
 
+        if (! $user->isAkunAktif()) {
+            $pesan = ($user->status_akun === 'ditolak')
+                ? 'Pendaftaran akun Anda ditolak admin. Silakan hubungi admin Fakultas.'
+                : 'Akun Anda masih menunggu validasi admin. Silakan coba lagi setelah disetujui.';
+
+            return back()
+                ->withErrors(['login' => $pesan])
+                ->onlyInput('login');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
-        }
-
-        if ($user->isPimpinan()) {
-            return redirect()->route('pimpinan.dashboard');
-        }
-
-        return redirect()->route('mahasiswa.dashboard');
+        return $this->redirectByRole($user);
     }
 
     /**
@@ -65,7 +62,10 @@ class AuthController extends Controller
             return redirect()->route('login');
         }
 
-        $user = User::query()->where('role', $role)->first();
+        $user = User::query()
+            ->where('role', $role)
+            ->where('status_akun', 'aktif')
+            ->first();
 
         if (! $user) {
             return redirect()->route('login')->withErrors([
@@ -102,13 +102,18 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
-            'nim' => ['required', 'string', 'max:30', Rule::unique('users', 'nim')],
+            'nim' => ['required', 'string', 'max:30', 'regex:/^[0-9]+$/', Rule::unique('users', 'nim')],
             'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'prodi' => ['required', 'string', Rule::in(User::PROGRAM_STUDI)],
             'angkatan' => ['required', 'integer', 'min:2000', 'max:'.(date('Y') + 1)],
-            'no_hp' => ['nullable', 'string', 'max:20'],
+            'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'email.email' => 'Format email tidak valid.',
+            'no_hp.required' => 'Nomor HP wajib diisi.',
+            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka.',
         ]);
 
         $user = User::create([
@@ -122,14 +127,12 @@ class AuthController extends Controller
             'no_hp' => $data['no_hp'] ?? null,
             'password' => $data['password'],
             'role' => 'mahasiswa',
+            'status_akun' => 'menunggu',
         ]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
         return redirect()
-            ->route('mahasiswa.dashboard')
-            ->with('success', 'Pendaftaran akun berhasil. Selamat datang di SIMPRES!');
+            ->route('login')
+            ->with('status', 'Pendaftaran akun berhasil. Akun Anda menunggu validasi admin sebelum dapat digunakan.');
     }
 
     public function showResetPassword(Request $request): View|RedirectResponse
@@ -144,7 +147,6 @@ class AuthController extends Controller
     public function resetPassword(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'role' => ['required', Rule::in(['mahasiswa', 'admin', 'pimpinan'])],
             'login' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -153,7 +155,6 @@ class AuthController extends Controller
         $login = $data['login'];
 
         $user = User::query()
-            ->where('role', $data['role'])
             ->where('email', $data['email'])
             ->where(function ($query) use ($login) {
                 $query->where('username', $login)
@@ -164,7 +165,7 @@ class AuthController extends Controller
         if (! $user) {
             return back()
                 ->withErrors([
-                    'login' => 'Data akun (peran, email, dan username/NIM) tidak cocok atau tidak ditemukan.',
+                    'login' => 'Data akun (email dan username/NIM) tidak cocok atau tidak ditemukan.',
                 ])
                 ->withInput($request->except(['password', 'password_confirmation']));
         }
@@ -273,6 +274,13 @@ class AuthController extends Controller
                 'password' => Str::random(24),
                 'fakultas' => 'Fakultas Sains dan Teknologi',
                 'role' => 'mahasiswa',
+                'status_akun' => 'menunggu',
+            ]);
+        }
+
+        if (! $user->isAkunAktif()) {
+            return redirect()->route('login')->withErrors([
+                'login' => 'Akun Anda masih menunggu validasi admin. Silakan coba lagi setelah disetujui.',
             ]);
         }
 

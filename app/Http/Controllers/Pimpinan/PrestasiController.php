@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pimpinan;
 use App\Http\Controllers\Controller;
 use App\Models\Prestasi;
 use App\Models\User;
+use App\Services\TabelExcelService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -39,29 +40,22 @@ class PrestasiController extends Controller
         if ($request->input('export') === 'excel') {
             $data = (clone $query)->orderByDesc('prestasi.created_at')->get();
 
-            return response()->streamDownload(function () use ($data) {
-                $out = fopen('php://output', 'w');
-                fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, ['No', 'Nama Mahasiswa', 'NIM', 'Program Studi', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Status Verifikasi', 'Skor']);
-
-                foreach ($data as $i => $item) {
-                    fputcsv($out, [
-                        $i + 1,
-                        $item->mahasiswa?->nama,
-                        $item->mahasiswa?->nim,
-                        $item->mahasiswa?->prodi,
-                        $item->nama_prestasi,
-                        Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
-                        Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
-                        $item->tahun_perolehan,
-                        Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
-                        $item->skor ?? '-',
-                    ]);
-                }
-                fclose($out);
-            }, 'data_prestasi_mahasiswa_'.date('Ymd_His').'.csv', [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-            ]);
+            return TabelExcelService::unduh(
+                'data_prestasi_mahasiswa',
+                ['No', 'Nama Mahasiswa', 'NIM', 'Program Studi', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Status Verifikasi', 'Skor'],
+                $data->values()->map(fn (Prestasi $item, int $i) => [
+                    $i + 1,
+                    $item->mahasiswa?->nama,
+                    $item->mahasiswa?->nim,
+                    $item->mahasiswa?->prodi,
+                    $item->nama_prestasi,
+                    Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
+                    Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
+                    $item->tahun_perolehan,
+                    Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
+                    $item->skor ?? '-',
+                ])
+            );
         }
 
         $prestasi = $query->orderByDesc('prestasi.created_at')->paginate(15)->withQueryString();

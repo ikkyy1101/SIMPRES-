@@ -310,10 +310,10 @@
             <div class="auth-hero-content">
                 <div class="hero-title-first">Pemulihan Akun</div>
                 <div class="hero-title-second">Ganti Kata Sandi</div>
-                <div class="hero-title-faculty">Fakultas Sains Dan Teknologi UIN Imam Bonjol Padang</div>
+                <div class="hero-title-faculty">Fakultas Sains dan Teknologi UIN Imam Bonjol Padang</div>
                 <div class="auth-divider-line"></div>
                 <p class="auth-hero-desc">
-                    Verifikasi identitas akun Anda dengan memilih peran, serta mencocokkan Email dan Username atau NIM yang terdaftar untuk mengatur ulang kata sandi baru.
+                    Verifikasi identitas akun Anda dengan mencocokkan Email dan Username atau NIM yang terdaftar untuk mengatur ulang kata sandi baru.
                 </p>
             </div>
 
@@ -344,15 +344,6 @@
 
                 <form action="{{ route('password.forgot.process') }}" method="POST">
                     @csrf
-
-                    <div class="mb-3">
-                        <label for="role" class="form-label-figma">PERAN AKUN</label>
-                        <select name="role" id="role" class="form-select form-select-login @error('role') is-invalid @enderror" required>
-                            <option value="mahasiswa" @selected(old('role') === 'mahasiswa')>Mahasiswa</option>
-                            <option value="admin" @selected(old('role') === 'admin')>Admin</option>
-                            <option value="pimpinan" @selected(old('role') === 'pimpinan')>Pimpinan Fakultas</option>
-                        </select>
-                    </div>
 
                     <div class="mb-3">
                         <label for="login" class="form-label-figma">Username / NIM</label>

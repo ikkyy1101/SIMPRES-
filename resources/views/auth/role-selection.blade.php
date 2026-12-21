@@ -327,7 +327,7 @@
             <div class="auth-hero-content">
                 <div class="hero-title-first">Sistem Informasi</div>
                 <div class="hero-title-second">Manajemen Prestasi Mahasiswa</div>
-                <div class="hero-title-faculty">Fakultas Sains Dan Teknologi Berbasis Web</div>
+                <div class="hero-title-faculty">Fakultas Sains dan Teknologi Berbasis Web</div>
                 <div class="auth-divider-line"></div>
                 <p class="auth-hero-desc">
                     Selamat datang di portal SIMPRES. Platform pendataan terpadu untuk mendokumentasikan, memverifikasi, dan mengarsipkan capaian kejuaraan civitas akademika Fakultas Sains dan Teknologi UIN Imam Bonjol Padang.

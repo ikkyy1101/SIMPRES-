@@ -17,10 +17,10 @@ class Prestasi extends Model
     public const JENIS = [
         'akademik' => 'Akademik',
         'keagamaan' => 'Keagamaan',
-        'seni' => 'Seni',
-        'budaya' => 'Budaya',
-        'karya_tulis_ilmiah' => 'Karya Tulis Ilmiah',
+        'seni_budaya' => 'Seni dan Budaya',
+        'karya_tulis_ilmiah' => 'Karya Tulis',
         'olahraga' => 'Olahraga',
+        'sains' => 'Sains',
     ];
 
     /** Kelompok PPA (akademik) dan PPNA (non-akademik). */

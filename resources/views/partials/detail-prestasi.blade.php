@@ -151,7 +151,7 @@
         <div class="content-card mb-4 border-start border-4 @if($prestasi->status_verifikasi === 'terverifikasi') border-success @elseif($prestasi->status_verifikasi === 'perlu_perbaikan') border-danger @else border-warning @endif">
             <div class="content-card-header">
                 <h5 class="content-card-title">
-                    <i class="bi bi-shield-check" style="color: var(--simpres-olive);"></i> Status Verifikasi & Hasil Pemeriksaan
+                    <i class="bi bi-shield-check" style="color: var(--simpres-olive);"></i> Status Verifikasi & Hasil Validasi
                 </h5>
             </div>
 
@@ -179,7 +179,7 @@
                     @endif
                 </dd>
 
-                <dt class="col-sm-4 text-muted small">Catatan Pemeriksaan</dt>
+                <dt class="col-sm-4 text-muted small">Catatan Validasi</dt>
                 <dd class="col-sm-8">
                     @if($prestasi->catatan_revisi)
                         <div class="p-3 bg-light rounded-3 text-dark small border">

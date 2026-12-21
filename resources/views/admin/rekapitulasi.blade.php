@@ -6,7 +6,6 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
             <h1 class="h3 fw-bold mb-1" style="color: var(--simpres-olive-dark);">Rekapitulasi Data Prestasi</h1>
-            <p class="text-muted mb-0">Analisis dan rekapitulasi data capaian prestasi mahasiswa FST UIN Imam Bonjol Padang</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="btn btn-outline-success d-flex align-items-center gap-2">
@@ -154,7 +153,8 @@
                             <th>Kategori</th>
                             <th>Tingkat</th>
                             <th>Tahun</th>
-                            <th>Perolehan</th>
+                            <th>Hasil/Perolehan</th>
+                            <th class="text-center" style="width: 70px;">Jam</th>
                             <th>Skor</th>
                             <th>Status</th>
                         </tr>
@@ -188,6 +188,9 @@
                                 <td>{{ $p->tahun_perolehan }}</td>
                                 <td>
                                     <span class="fw-semibold">{{ \App\Models\Prestasi::PEROLEHAN[$p->perolehan] ?? $p->perolehan }}</span>
+                                </td>
+                                <td class="text-center small text-muted">
+                                    {{ ($p->diverifikasi_pada ?? $p->created_at)?->format('H:i') ?? '-' }}
                                 </td>
                                 <td>
                                     @if ($p->status_verifikasi === 'terverifikasi' && $p->skor !== null)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pimpinan;
 use App\Http\Controllers\Controller;
 use App\Models\Prestasi;
 use App\Models\User;
+use App\Services\TabelExcelService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -78,7 +79,20 @@ class DashboardController extends Controller
                 $tahunData[$y] = 0;
             }
         }
-        // 4. Program Studi (daftar prodi mahasiswa yang terdaftar)
+        // 4. Tren kategori prestasi per tahun (stacked bar data)
+        $tahunLabels = \array_keys($tahunData);
+        $trenKategoriTahunan = [];
+        foreach (Prestasi::JENIS as $key => $label) {
+            $trenKategoriTahunan[$label] = [];
+            foreach ($tahunLabels as $th) {
+                $trenKategoriTahunan[$label][] = (clone $baseQuery)
+                    ->where('prestasi.jenis_prestasi', $key)
+                    ->where('prestasi.tahun_perolehan', $th)
+                    ->count();
+            }
+        }
+
+        // 5. Program Studi (daftar prodi mahasiswa yang terdaftar)
         $prodiList = User::query()
             ->where('role', 'mahasiswa')
             ->whereNotNull('prodi')
@@ -112,6 +126,7 @@ class DashboardController extends Controller
             'kategoriData',
             'tingkatData',
             'tahunData',
+            'trenKategoriTahunan',
             'prodiData',
             'prodiList',
             'tahunList',
@@ -169,38 +184,23 @@ class DashboardController extends Controller
                 ->orderByDesc('prestasi.tahun_perolehan')
                 ->get();
 
-            return response()->streamDownload(function () use ($data) {
-                $out = fopen('php://output', 'w');
-
-                // UTF-8 BOM
-                fwrite($out, "\xEF\xBB\xBF");
-
-                fputcsv($out, [
-                    'No', 'Nama Mahasiswa', 'NIM', 'Program Studi',
-                    'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun',
-                    'Perolehan', 'Skor', 'Status',
-                ]);
-
-                foreach ($data as $i => $item) {
-                    fputcsv($out, [
-                        $i + 1,
-                        $item->mahasiswa?->nama,
-                        $item->mahasiswa?->nim,
-                        $item->mahasiswa?->prodi,
-                        $item->nama_prestasi,
-                        Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
-                        Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
-                        $item->tahun_perolehan,
-                        Prestasi::PEROLEHAN[$item->perolehan] ?? $item->perolehan,
-                        $item->skor ?? '-',
-                        Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
-                    ]);
-                }
-
-                fclose($out);
-            }, 'rekapitulasi_prestasi_'.date('Ymd_His').'.csv', [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-            ]);
+            return TabelExcelService::unduh(
+                'rekapitulasi_prestasi',
+                ['No', 'Nama Mahasiswa', 'NIM', 'Program Studi', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Perolehan', 'Skor', 'Status'],
+                $data->values()->map(fn (Prestasi $item, int $i) => [
+                    $i + 1,
+                    $item->mahasiswa?->nama,
+                    $item->mahasiswa?->nim,
+                    $item->mahasiswa?->prodi,
+                    $item->nama_prestasi,
+                    Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
+                    Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
+                    $item->tahun_perolehan,
+                    Prestasi::PEROLEHAN[$item->perolehan] ?? $item->perolehan,
+                    $item->skor ?? '-',
+                    Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
+                ])
+            );
         }
 
         // Data grafik kategori

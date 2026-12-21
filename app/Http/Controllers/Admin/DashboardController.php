@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Prestasi;
 use App\Models\User;
+use App\Services\TabelExcelService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -172,30 +173,23 @@ class DashboardController extends Controller
         if ($request->input('export') === 'excel') {
             $data = (clone $query)->orderByDesc('prestasi.tahun_perolehan')->get();
 
-            return response()->streamDownload(function () use ($data) {
-                $out = fopen('php://output', 'w');
-                fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, ['No', 'Nama Mahasiswa', 'NIM', 'Program Studi', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Hasil/Perolehan', 'Skor', 'Status']);
-
-                foreach ($data as $i => $item) {
-                    fputcsv($out, [
-                        $i + 1,
-                        $item->mahasiswa?->nama,
-                        $item->mahasiswa?->nim,
-                        $item->mahasiswa?->prodi,
-                        $item->nama_prestasi,
-                        Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
-                        Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
-                        $item->tahun_perolehan,
-                        Prestasi::PEROLEHAN[$item->perolehan] ?? $item->perolehan,
-                        $item->skor ?? '-',
-                        Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
-                    ]);
-                }
-                fclose($out);
-            }, 'rekapitulasi_prestasi_admin_'.date('Ymd_His').'.csv', [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-            ]);
+            return TabelExcelService::unduh(
+                'rekapitulasi_prestasi_admin',
+                ['No', 'Nama Mahasiswa', 'NIM', 'Program Studi', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Hasil/Perolehan', 'Skor', 'Status'],
+                $data->values()->map(fn (Prestasi $item, int $i) => [
+                    $i + 1,
+                    $item->mahasiswa?->nama,
+                    $item->mahasiswa?->nim,
+                    $item->mahasiswa?->prodi,
+                    $item->nama_prestasi,
+                    Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
+                    Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
+                    $item->tahun_perolehan,
+                    Prestasi::PEROLEHAN[$item->perolehan] ?? $item->perolehan,
+                    $item->skor ?? '-',
+                    Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
+                ])
+            );
         }
 
         // Charts
@@ -279,29 +273,22 @@ class DashboardController extends Controller
         if ($request->input('export') === 'excel') {
             $data = (clone $query)->orderByDesc('prestasi.created_at')->get();
 
-            return response()->streamDownload(function () use ($data) {
-                $out = fopen('php://output', 'w');
-                fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, ['No', 'Nama Mahasiswa', 'NIM', 'Program Studi', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Status Verifikasi', 'Skor']);
-
-                foreach ($data as $i => $item) {
-                    fputcsv($out, [
-                        $i + 1,
-                        $item->mahasiswa?->nama,
-                        $item->mahasiswa?->nim,
-                        $item->mahasiswa?->prodi,
-                        $item->nama_prestasi,
-                        Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
-                        Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
-                        $item->tahun_perolehan,
-                        Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
-                        $item->skor !== null ? $item->skorTampil() : '-',
-                    ]);
-                }
-                fclose($out);
-            }, 'riwayat_prestasi_admin_'.date('Ymd_His').'.csv', [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-            ]);
+            return TabelExcelService::unduh(
+                'riwayat_prestasi_admin',
+                ['No', 'Nama Mahasiswa', 'NIM', 'Program Studi', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Status Verifikasi', 'Skor'],
+                $data->values()->map(fn (Prestasi $item, int $i) => [
+                    $i + 1,
+                    $item->mahasiswa?->nama,
+                    $item->mahasiswa?->nim,
+                    $item->mahasiswa?->prodi,
+                    $item->nama_prestasi,
+                    Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
+                    Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
+                    $item->tahun_perolehan,
+                    Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
+                    $item->skor !== null ? $item->skorTampil() : '-',
+                ])
+            );
         }
 
         $prestasi = $query->orderByDesc('prestasi.created_at')->paginate(15)->withQueryString();

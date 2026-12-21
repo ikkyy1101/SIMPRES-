@@ -13,9 +13,9 @@
                 <span class="text-muted small">Fakultas Sains dan Teknologi</span>
             </div>
             <h1 class="h3 fw-bold mb-1" style="color: var(--simpres-olive-dark);">
-                Selamat Datang, {{ auth()->user()->nama ?? 'Pimpinan Fakultas' }}
+                Selamat Datang, Pimpinan Fakultas
             </h1>
-            <p class="text-muted mb-0">Ringkasan capaian dan visualisasi prestasi mahasiswa FST UIN Imam Bonjol Padang</p>
+            <p class="text-muted mb-0">Ringkasan capaian prestasi mahasiswa FST UIN Imam Bonjol Padang</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('pimpinan.rekapitulasi') }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
@@ -137,7 +137,7 @@
                         <i class="bi bi-bar-chart-steps text-success"></i>
                         Kategori Prestasi
                     </h2>
-                    <span class="badge bg-light text-dark border">Bidang Capaian</span>
+                    <span class="badge bg-light text-dark border">Capaian Mahasiswa</span>
                 </div>
                 <div style="height: 260px;">
                     <canvas id="chartKategoriPimpinan"></canvas>
@@ -151,9 +151,8 @@
                 <div class="content-card-header">
                     <h2 class="content-card-title">
                         <i class="bi bi-pie-chart text-warning"></i>
-                        Tingkat Prestasi
+                        Level Prestasi
                     </h2>
-                    <span class="badge bg-light text-dark border">Cakupan Wilayah</span>
                 </div>
                 <div class="row align-items-center">
                     <div class="col-sm-6 text-center">
@@ -184,7 +183,7 @@
                 <div class="content-card-header">
                     <h2 class="content-card-title">
                         <i class="bi bi-graph-up-arrow text-primary"></i>
-                        Tren Prestasi per Tahun
+                        Tren Kategori Prestasi per Tahun
                     </h2>
                     <span class="badge bg-light text-dark border">Perkembangan Tahunan</span>
                 </div>
@@ -221,7 +220,7 @@
                 <div>
                     <h5 class="fw-bold mb-1">Akses Pimpinan Fakultas (Read-Only)</h5>
                     <p class="text-muted small mb-0">
-                        Anda dapat memantau capaian mahasiswa secara menyeluruh, melihat rekapitulasi data, serta mengunduh laporan format Excel untuk kebutuhan akreditasi & pelaporan fakultas.
+                        Anda dapat memantau capaian prestasi mahasiswa secara menyeluruh, melihat rekapitulasi data, serta mengunduh laporan Excel untuk kebutuhan akreditasi dan pelaporan fakultas.
                     </p>
                 </div>
             </div>
@@ -300,28 +299,40 @@
                     });
                 }
 
-                // 3. Vertical Bar: Tren Tahun
+                // 3. Stacked Bar: Kategori Prestasi per Tahun
                 const ctxTahun = document.getElementById('chartTahunPimpinan');
                 if (ctxTahun) {
+                    const kategoriTahun = {!! json_encode($trenKategoriTahunan) !!};
+                    const palette = ['#5b6743', '#7a1c2c', '#cfa83c', '#2a6f97', '#6b705c', '#8d99ae', '#d4a373'];
+
                     new Chart(ctxTahun, {
                         type: 'bar',
                         data: {
                             labels: {!! json_encode(array_keys($tahunData)) !!},
-                            datasets: [{
-                                label: 'Jumlah Prestasi',
-                                data: {!! json_encode(array_values($tahunData)) !!},
-                                backgroundColor: '#2a6f97',
-                                borderRadius: 6
-                            }]
+                            datasets: Object.entries(kategoriTahun).map(function (entry, i) {
+                                return {
+                                    label: entry[0],
+                                    data: entry[1],
+                                    backgroundColor: palette[i % palette.length],
+                                    borderRadius: 4,
+                                    stack: 'tahun'
+                                };
+                            })
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
-                                legend: { display: false }
+                                legend: {
+                                    display: true,
+                                    position: 'bottom',
+                                    labels: { boxWidth: 10, font: { size: 10 } }
+                                }
                             },
                             scales: {
+                                x: { stacked: true },
                                 y: {
+                                    stacked: true,
                                     beginAtZero: true,
                                     ticks: { precision: 0 }
                                 }

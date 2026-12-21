@@ -6,8 +6,8 @@
 <div class="container-fluid p-0">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-            <h4 class="fw-bold mb-1" style="color: #1e293b;">Pemeriksaan &amp; Verifikasi Prestasi</h4>
-            <p class="text-muted mb-0 small">Periksa keabsahan bukti sertifikat, dokumentasi, dan tentukan status verifikasi</p>
+            <h4 class="fw-bold mb-1" style="color: #1e293b;">Verifikasi Prestasi</h4>
+            <p class="text-muted mb-0 small">Tentukan status verifikasi berdasarkan bukti sertifikat dan dokumentasi</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.verifikasi.index') }}" class="btn btn-outline-secondary rounded-3">
@@ -23,7 +23,7 @@
                 <i class="bi bi-hourglass-split fs-3 text-warning"></i>
                 <div>
                     <strong>Berkas Menunggu Verifikasi!</strong><br>
-                    <span class="small">Silakan lakukan pemeriksaan terhadap bukti pendukung di bawah dan isi formulir keputusan di bagian bawah halaman.</span>
+                    <span class="small">Silakan validasi bukti pendukung di bawah ini, lalu isi formulir keputusan di bagian bawah halaman.</span>
                 </div>
             </div>
             <a href="#verifikasi-box" class="btn btn-sm btn-warning fw-semibold rounded-3 text-dark px-3">
@@ -55,7 +55,7 @@
     <div class="content-card mt-4" id="verifikasi-box" style="border: 2px solid var(--simpres-olive);">
         <div class="content-card-header">
             <h5 class="content-card-title">
-                <i class="bi bi-patch-check-fill" style="color: var(--simpres-olive);"></i> Keputusan Verifikasi &amp; Penilaian Admin
+                <i class="bi bi-patch-check-fill" style="color: var(--simpres-olive);"></i> Tentukan Hasil Validasi
             </h5>
             @include('partials.status-badge', ['prestasi' => $prestasi])
         </div>
@@ -68,7 +68,7 @@
                 <div class="row g-4">
                     <div class="col-md-5">
                         <label class="form-label small fw-bold" for="status_verifikasi">
-                            Tentukan Status Verifikasi <span class="text-danger">*</span>
+                            Status Verifikasi <span class="text-danger">*</span>
                         </label>
                         <select name="status_verifikasi" id="status_verifikasi" class="form-select @error('status_verifikasi') is-invalid @enderror" required onchange="toggleFormFields()">
                             <option value="">- Pilih Keputusan -</option>
@@ -83,7 +83,7 @@
                             </option>
                         </select>
                         <div class="form-text small mt-2">
-                            Pilih status berdasarkan hasil pemeriksaan kelengkapan dokumen pendukung dan kesesuaian informasi.
+                            Pilih status berdasarkan hasil validasi kelengkapan dokumen pendukung dan kesesuaian informasi.
                         </div>
                     </div>
 
@@ -131,7 +131,7 @@
                         Batal
                     </a>
                     <button type="submit" class="btn btn-olive px-5 py-2 rounded-3 fw-bold shadow">
-                        <i class="bi bi-save me-1"></i> Simpan Keputusan Verifikasi
+                        <i class="bi bi-save me-1"></i> Simpan Hasil Validasi
                     </button>
                 </div>
             </form>
@@ -142,19 +142,6 @@
                     <span>Pengajuan prestasi ini telah diproses atau saat ini sedang dalam status <strong>{{ $prestasi->statusLabel() }}</strong>.</span>
                 </div>
             </div>
-
-            @can('delete', $prestasi)
-                <div class="mt-4 pt-3 border-top d-flex justify-content-end">
-                    <form action="{{ route('admin.verifikasi.destroy', $prestasi) }}" method="POST"
-                        onsubmit="return confirm('Hapus data prestasi ini beserta berkasnya? Tindakan ini tidak dapat dibatalkan.')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-outline-danger rounded-3 btn-sm">
-                            <i class="bi bi-trash me-1"></i> Hapus Data Prestasi Ini
-                        </button>
-                    </form>
-                </div>
-            @endcan
         @endcan
     </div>
 </div>

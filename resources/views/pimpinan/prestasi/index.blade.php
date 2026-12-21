@@ -6,7 +6,6 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
             <h1 class="h3 fw-bold mb-1" style="color: var(--simpres-olive-dark);">Data Prestasi Mahasiswa</h1>
-            <p class="text-muted mb-0">Daftar seluruh data capaian prestasi mahasiswa FST UIN Imam Bonjol Padang (Akses Pemantauan)</p>
         </div>
         <div>
             <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="btn btn-outline-success d-flex align-items-center gap-2">

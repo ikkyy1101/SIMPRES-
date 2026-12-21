@@ -39,9 +39,9 @@
             -webkit-tap-highlight-color: rgba(255, 255, 255, 0.18);
         }
 
-        /* Navbar Header sesuai Figma Node 125:212 dengan gradasi 5 warna */
+        /* Navbar Header memakai warna solid yang sama dengan footer (#54511a) */
         .landing-navbar {
-            background: var(--simpres-figma-gradient);
+            background: #54511a;
             min-height: 96px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
             padding: 10px 0;
@@ -56,12 +56,12 @@
         }
 
         .landing-navbar .brand-logo-img {
-            width: 58px;
-            height: 58px;
+            width: 72px;
+            height: 72px;
             object-fit: contain;
             border-radius: 10px;
             background: #ffffff;
-            padding: 4px;
+            padding: 3px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         }
 
@@ -148,7 +148,7 @@
         /* Baris hero: teks dan foto selalu berdampingan */
         .hero-row {
             display: grid;
-            grid-template-columns: 1fr 470px;
+            grid-template-columns: 1fr 540px;
             grid-template-areas:
                 "title photo"
                 "rest photo";
@@ -173,7 +173,7 @@
 
         /* Foto bulat di sisi kanan hero */
         .hero-photo-circle {
-            width: 470px;
+            width: 540px;
             max-width: 100%;
             aspect-ratio: 1 / 1;
             border-radius: 50%;
@@ -426,6 +426,15 @@
             }
         }
 
+        @media (max-width: 1199.98px) {
+            .hero-row {
+                grid-template-columns: 1fr 420px;
+            }
+            .hero-photo-circle {
+                width: 420px;
+            }
+        }
+
         @media (max-width: 991.98px) {
             .hero-row {
                 grid-template-columns: 1fr auto;
@@ -440,7 +449,7 @@
                 align-self: start;
             }
             .hero-photo-circle {
-                width: 170px;
+                width: 215px;
                 border-width: 4px;
             }
             .hero-title-main {
@@ -479,7 +488,7 @@
                 row-gap: 14px;
             }
             .hero-photo-circle {
-                width: 112px;
+                width: 132px;
                 border-width: 3px;
             }
             .hero-title-main {
@@ -506,18 +515,19 @@
 
 <body>
     @php
-        // Logo fakultas dipakai di header dan footer.
+        // Logo fakultas dipakai di footer, logo SIMPRES di navbar.
         $logoSrc = asset('images/auth/logo-uin.png');
+        $logoSimpresSrc = asset('images/landing/logo-simpres-tagline.jpg');
     @endphp
 
     <!-- Navbar Header sesuai Figma Node 125:212 -->
     <nav class="navbar navbar-expand-lg landing-navbar sticky-top">
         <div class="container">
             <a class="navbar-brand" href="{{ url('/') }}">
-                <img src="{{ $logoSrc }}" alt="Logo UIN Imam Bonjol Padang" class="brand-logo-img" width="58" height="58">
+                <img src="{{ $logoSimpresSrc }}" alt="Logo SIMPRES FST UIN Imam Bonjol Padang" class="brand-logo-img" width="72" height="72">
                 <div>
-                    <div class="brand-kicker">FAKULTAS</div>
-                    <div class="brand-title-fst">Sains &amp; Teknologi</div>
+                    <div class="brand-kicker">SIMPRES</div>
+                    <div class="brand-title-fst">FST</div>
                 </div>
             </a>
 
@@ -582,13 +592,13 @@
                 </div>
 
                 <div class="hero-rest">
-                    <div class="hero-subheading-fst">Fakultas Sains Dan Teknologi</div>
+                    <div class="hero-subheading-fst">Fakultas Sains dan Teknologi</div>
                     <div class="hero-subheading-uin">UIN Imam Bonjol Padang</div>
 
                     <!-- Slogan Card sesuai Figma Node 36:98 -->
                     <div class="slogan-card-figma">
                         <p class="slogan-text-figma">
-                            Menjadi Imam dan Menginspirasi Semesta, Mengukir Sejarah Masa Depan.
+                            Menjadi Imam Menginspirasi Semesta, Mengukir Sejarah Masa Depan.
                         </p>
                     </div>
 

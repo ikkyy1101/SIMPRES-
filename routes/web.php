@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AkunController as AdminAkunController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MahasiswaController as AdminMahasiswaController;
 use App\Http\Controllers\Admin\VerifikasiController as AdminVerifikasiController;
@@ -167,6 +168,11 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('mahasiswa')->name('mahasiswa.edit');
             Route::put('/mahasiswa/{mahasiswa}', [AdminMahasiswaController::class, 'update'])
                 ->whereNumber('mahasiswa')->name('mahasiswa.update');
+
+            // Validasi pendaftaran akun mahasiswa baru
+            Route::get('/validasi-akun', [AdminAkunController::class, 'index'])->name('akun.index');
+            Route::patch('/validasi-akun/{user}/setujui', [AdminAkunController::class, 'setujui'])->name('akun.setujui');
+            Route::patch('/validasi-akun/{user}/tolak', [AdminAkunController::class, 'tolak'])->name('akun.tolak');
         });
 
     // ---------------- Area Pimpinan ----------------

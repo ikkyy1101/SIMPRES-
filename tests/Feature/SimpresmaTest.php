@@ -75,17 +75,24 @@ class SimpresmaTest extends TestCase
 
     /* ---------- Autentikasi & hak akses ---------- */
 
-    public function test_login_redirects_by_role_and_rejects_wrong_role(): void
+    public function test_login_automatically_detects_role(): void
     {
         $m = $this->mahasiswa();
+        $admin = $this->admin();
 
         $this->post('/login', [
-            'login' => $m->username, 'password' => 'password', 'role' => 'admin',
+            'login' => $m->username, 'password' => 'salah',
         ])->assertSessionHasErrors('login');
 
         $this->post('/login', [
-            'login' => $m->nim, 'password' => 'password', 'role' => 'mahasiswa',
+            'login' => $m->nim, 'password' => 'password',
         ])->assertRedirect(route('mahasiswa.dashboard'));
+
+        $this->post('/logout');
+
+        $this->post('/login', [
+            'login' => $admin->username, 'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_dashboard_route_redirects_by_authenticated_role(): void
@@ -355,6 +362,30 @@ class SimpresmaTest extends TestCase
             ->assertSee('Data tidak tersedia');
     }
 
+    public function test_excel_export_returns_table_file(): void
+    {
+        $mahasiswa = $this->mahasiswa(['prodi' => 'Sistem Informasi']);
+        $this->prestasi($mahasiswa, ['nama_prestasi' => 'Prestasi Ekspor Excel']);
+
+        $admin = $this->admin();
+
+        $rekapitulasi = $this->actingAs($admin)
+            ->get(route('admin.rekapitulasi', ['export' => 'excel']));
+
+        $rekapitulasi->assertOk()
+            ->assertHeader('content-type', 'application/vnd.ms-excel; charset=UTF-8');
+        $this->assertStringContainsString('Prestasi Ekspor Excel', $rekapitulasi->streamedContent());
+        $this->assertStringContainsString('<table', $rekapitulasi->streamedContent());
+
+        $dataMahasiswa = $this->actingAs($admin)
+            ->get(route('admin.mahasiswa.index', ['export' => 'excel']));
+
+        $dataMahasiswa->assertOk()
+            ->assertHeader('content-type', 'application/vnd.ms-excel; charset=UTF-8');
+        $this->assertStringContainsString($mahasiswa->nama, $dataMahasiswa->streamedContent());
+        $this->assertStringContainsString('<table', $dataMahasiswa->streamedContent());
+    }
+
     public function test_rekapitulasi_pages_render_status_and_zero_score_from_database(): void
     {
         $mahasiswa = $this->mahasiswa(['prodi' => 'Sistem Informasi']);
@@ -441,6 +472,7 @@ class SimpresmaTest extends TestCase
             route('admin.mahasiswa.create'),
             route('admin.mahasiswa.show', $m),
             route('admin.mahasiswa.edit', $m),
+            route('admin.akun.index'),
             route('profil.show'),
         ] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
@@ -536,7 +568,7 @@ class SimpresmaTest extends TestCase
         $this->get(route('password.forgot'))->assertOk();
     }
 
-    public function test_new_student_can_register_and_is_logged_in(): void
+    public function test_new_student_registration_waits_for_admin_validation(): void
     {
         $this->get(route('landing'))->assertOk();
 
@@ -552,12 +584,35 @@ class SimpresmaTest extends TestCase
             'password_confirmation' => 'sandibaru123',
         ]);
 
-        $response->assertRedirect(route('mahasiswa.dashboard'));
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
 
         $user = User::where('nim', '2417028888')->firstOrFail();
         $this->assertSame('mahasiswa', $user->role);
         $this->assertSame('Ilmu Aktuaria', $user->prodi);
-        $this->assertAuthenticatedAs($user);
+        $this->assertSame('menunggu', $user->status_akun);
+
+        $this->post('/login', [
+            'login' => $user->username, 'password' => 'sandibaru123',
+        ])->assertSessionHasErrors('login');
+        $this->assertGuest();
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->get(route('admin.akun.index'))
+            ->assertOk()
+            ->assertSee('Mahasiswa Daftar');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.akun.setujui', $user))
+            ->assertRedirect();
+
+        $this->assertSame('aktif', $user->fresh()->status_akun);
+
+        $this->post('/logout');
+
+        $this->post('/login', [
+            'login' => $user->username, 'password' => 'sandibaru123',
+        ])->assertRedirect(route('mahasiswa.dashboard'));
     }
 
     public function test_user_can_reset_password_with_matching_account_details(): void
@@ -567,7 +622,6 @@ class SimpresmaTest extends TestCase
         $this->get(route('landing'))->assertOk();
 
         $this->post(route('password.forgot.process'), [
-            'role' => 'mahasiswa',
             'login' => 'mhsreset',
             'email' => 'salah@example.test',
             'password' => 'sandibaru123',
@@ -575,7 +629,6 @@ class SimpresmaTest extends TestCase
         ])->assertSessionHasErrors('login');
 
         $this->post(route('password.forgot.process'), [
-            'role' => 'mahasiswa',
             'login' => 'mhsreset',
             'email' => 'reset@example.test',
             'password' => 'sandibaru123',
@@ -633,12 +686,14 @@ class SimpresmaTest extends TestCase
         $this->get(route('login.google.callback', [
             'state' => $state,
             'code' => 'fake-code',
-        ]))->assertRedirect(route('mahasiswa.dashboard'));
+        ]))->assertRedirect(route('login'));
+        $this->assertGuest();
 
         $this->assertDatabaseHas('users', [
             'email' => 'googlemhs@uinib.ac.id',
             'nama' => 'Mahasiswa Google',
             'role' => 'mahasiswa',
+            'status_akun' => 'menunggu',
         ]);
     }
 
@@ -797,5 +852,20 @@ class SimpresmaTest extends TestCase
             ->assertSee($prestasi->nama_prestasi)
             ->assertSee('Terverifikasi')
             ->assertDontSee('Menunggu Verifikasi');
+    }
+
+    public function test_pimpinan_dashboard_renders_category_trend_per_year(): void
+    {
+        $mahasiswa = $this->mahasiswa(['prodi' => 'Sistem Informasi']);
+        $this->prestasi($mahasiswa, ['jenis_prestasi' => 'sains', 'tahun_perolehan' => 2026]);
+
+        $pimpinan = User::factory()->create(['role' => 'pimpinan']);
+
+        $this->actingAs($pimpinan)->get(route('pimpinan.dashboard'))
+            ->assertOk()
+            ->assertSee('Tren Kategori Prestasi per Tahun')
+            ->assertSee('Level Prestasi')
+            ->assertSee('Capaian Mahasiswa')
+            ->assertSee('Sains');
     }
 }

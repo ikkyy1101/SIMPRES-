@@ -8,6 +8,7 @@ use App\Http\Requests\UpdatePrestasiRequest;
 use App\Models\Notifikasi;
 use App\Models\Prestasi;
 use App\Services\BerkasPrestasiService;
+use App\Services\TabelExcelService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,28 +51,21 @@ class PrestasiController extends Controller
         if ($request->input('export') === 'excel') {
             $data = (clone $query)->orderByDesc('tahun_perolehan')->get();
 
-            return response()->streamDownload(function () use ($data) {
-                $out = fopen('php://output', 'w');
-                fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, ['No', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Penyelenggara', 'Perolehan', 'Status', 'Skor']);
-
-                foreach ($data as $i => $item) {
-                    fputcsv($out, [
-                        $i + 1,
-                        $item->nama_prestasi,
-                        Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
-                        Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
-                        $item->tahun_perolehan,
-                        $item->penyelenggara,
-                        Prestasi::PEROLEHAN[$item->perolehan] ?? $item->perolehan,
-                        Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
-                        $item->skor ?? '-',
-                    ]);
-                }
-                fclose($out);
-            }, 'riwayat_prestasi_saya_'.date('Ymd_His').'.csv', [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-            ]);
+            return TabelExcelService::unduh(
+                'riwayat_prestasi_saya',
+                ['No', 'Nama Prestasi', 'Kategori', 'Tingkat', 'Tahun', 'Penyelenggara', 'Perolehan', 'Status', 'Skor'],
+                $data->values()->map(fn (Prestasi $item, int $i) => [
+                    $i + 1,
+                    $item->nama_prestasi,
+                    Prestasi::JENIS[$item->jenis_prestasi] ?? $item->jenis_prestasi,
+                    Prestasi::TINGKAT[$item->tingkat_prestasi] ?? $item->tingkat_prestasi,
+                    $item->tahun_perolehan,
+                    $item->penyelenggara,
+                    Prestasi::PEROLEHAN[$item->perolehan] ?? $item->perolehan,
+                    Prestasi::STATUS[$item->status_verifikasi] ?? $item->status_verifikasi,
+                    $item->skor ?? '-',
+                ])
+            );
         }
 
         $prestasi = $query

@@ -389,7 +389,7 @@
             <div class="auth-hero-content">
                 <div class="hero-title-first">Sistem Informasi</div>
                 <div class="hero-title-second">Manajemen Prestasi Mahasiswa</div>
-                <div class="hero-title-faculty">Fakultas Sains Dan Teknologi Berbasis Web</div>
+                <div class="hero-title-faculty">Fakultas Sains dan Teknologi Berbasis Web</div>
                 <div class="auth-divider-line"></div>
                 <p class="auth-hero-desc">
                     Silakan masuk menggunakan identitas resmi Anda. Pastikan peran pengguna sesuai dengan hak akses yang terdaftar di Fakultas Sains dan Teknologi UIN Imam Bonjol Padang.
@@ -405,7 +405,7 @@
         <div class="auth-form-pane">
             <div class="auth-form-inner">
                 <h1 class="login-header-title">Selamat Datang</h1>
-            <p class="login-header-subtitle">Silakan masukkan informasi akun Anda untuk masuk ke sistem</p>
+            <p class="login-header-subtitle">Masukkan username, email, atau NIM dan sandi Anda. Peran akun dikenali otomatis.</p>
 
 
 
@@ -435,25 +435,13 @@
             <form action="{{ route('login.process') }}" method="POST">
                 @csrf
 
-                <!-- Pilihan Peran (DAFTAR / MASUK SEBAGAI) sesuai Figma Node 12:7 & 10:5 -->
-                <div class="mb-3">
-                    <label for="role" class="form-label-figma">MASUK SEBAGAI</label>
-                    <div class="position-relative">
-                        <select name="role" id="role" class="form-select form-select-login @error('role') is-invalid @enderror" required>
-                            <option value="mahasiswa" @selected(request('role') === 'mahasiswa' || old('role') === 'mahasiswa')>Mahasiswa</option>
-                            <option value="admin" @selected(request('role') === 'admin' || old('role') === 'admin')>Admin</option>
-                            <option value="pimpinan" @selected(request('role') === 'pimpinan' || old('role') === 'pimpinan')>Pimpinan Fakultas</option>
-                        </select>
-                    </div>
-                </div>
-
                 <!-- Input Identitas Akun sesuai Figma Node 12:11 & 12:15 -->
                 <div class="mb-3">
-                    <label for="login" class="form-label-figma">Email / NIM / NIP</label>
+                    <label for="login" class="form-label-figma">Username (Email / NIM / NIP)</label>
                     <input type="text" id="login" name="login"
                            value="{{ old('login') }}"
                            class="form-control form-control-login @error('login') is-invalid @enderror"
-                           placeholder="Masukkan Email Atau NIM"
+                           placeholder="Masukkan Username, Email, NIM, atau NIP"
                            required autofocus autocomplete="username">
                 </div>
 

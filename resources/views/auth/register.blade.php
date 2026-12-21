@@ -310,7 +310,7 @@
             <div class="auth-hero-content">
                 <div class="hero-title-first">Pendaftaran Akun</div>
                 <div class="hero-title-second">Mahasiswa SIMPRES</div>
-                <div class="hero-title-faculty">Fakultas Sains Dan Teknologi UIN Imam Bonjol Padang</div>
+                <div class="hero-title-faculty">Fakultas Sains dan Teknologi UIN Imam Bonjol Padang</div>
                 <div class="auth-divider-line"></div>
                 <p class="auth-hero-desc">
                     Buat akun baru mahasiswa untuk mulai mengajukan, mengelola, dan memantau verifikasi prestasi akademik maupun non-akademik Anda.
@@ -326,7 +326,7 @@
         <div class="auth-form-pane">
             <div class="auth-form-inner">
                 <h1 class="login-header-title">Daftar Akun Baru</h1>
-                <p class="login-header-subtitle">Lengkapi data mahasiswa FST Anda untuk membuat akun SIMPRES</p>
+                <p class="login-header-subtitle">Lengkapi data mahasiswa FST Anda. Akun baru aktif setelah divalidasi admin.</p>
 
                 @if ($errors->any())
                     <div class="alert alert-danger border-0 rounded-3 p-3 mb-3 small" style="background-color: #fee2e2; color: #991b1b;">
@@ -357,7 +357,9 @@
                             <label for="nim" class="form-label-figma">NIM</label>
                             <input type="text" id="nim" name="nim" value="{{ old('nim') }}"
                                    class="form-control form-control-login @error('nim') is-invalid @enderror"
-                                   placeholder="Contoh: 2417020001" required>
+                                   placeholder="Contoh: 2417020001" inputmode="numeric" pattern="[0-9]+"
+                                   title="NIM hanya boleh berisi angka" maxlength="30"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                         </div>
 
                         <div class="col-md-6">
@@ -397,7 +399,9 @@
                             <label for="no_hp" class="form-label-figma">No. HP</label>
                             <input type="text" id="no_hp" name="no_hp" value="{{ old('no_hp') }}"
                                    class="form-control form-control-login @error('no_hp') is-invalid @enderror"
-                                   placeholder="08xxxxxxxx">
+                                   placeholder="08xxxxxxxx" inputmode="numeric" pattern="[0-9]+"
+                                   title="Nomor HP hanya boleh berisi angka" maxlength="20"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                         </div>
 
                         <div class="col-md-6">
@@ -425,7 +429,11 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-figma-submit mt-4">
+                    <p class="small text-muted mt-3 mb-0">
+                        <i class="bi bi-info-circle me-1"></i> Setelah mendaftar, akun Anda menunggu validasi admin sebelum dapat masuk.
+                    </p>
+
+                    <button type="submit" class="btn btn-figma-submit mt-2">
                         DAFTAR AKUN
                     </button>
 

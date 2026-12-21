@@ -587,8 +587,8 @@
                     <i class="bi bi-mortarboard-fill"></i>
                 </div>
                 <div>
-                    <h6 class="fw-bold mb-0 text-white">SIMPRES</h6>
-                    <small class="text-white-50" style="font-size: 11px;">FST UIN Imam Bonjol</small>
+                    <h6 class="fw-bold mb-0 text-white">SIMPRES FST</h6>
+                    <small class="text-white-50" style="font-size: 11px;">UIN Imam Bonjol Padang</small>
                 </div>
             </a>
 
@@ -629,7 +629,7 @@
                         <i class="bi bi-images"></i> <span>Upload Dokumentasi</span>
                     </a>
                     <a href="{{ route('mahasiswa.prestasi.index') }}" class="nav-link @if(request()->routeIs('mahasiswa.prestasi.index', 'mahasiswa.prestasi.show', 'mahasiswa.prestasi.edit')) active @endif">
-                        <i class="bi bi-clipboard-data"></i> <span>Rekapitulasi Prestasi</span>
+                        <i class="bi bi-clipboard-data"></i> <span>Riwayat Prestasi</span>
                     </a>
                     <a href="{{ route('mahasiswa.notifikasi.index') }}" class="nav-link @if(request()->routeIs('mahasiswa.notifikasi.*')) active @endif">
                         <i class="bi bi-bell"></i> <span>Notifikasi</span>
@@ -657,6 +657,9 @@
                     </a>
                     <a href="{{ route('admin.mahasiswa.index') }}" class="nav-link @if(request()->routeIs('admin.mahasiswa.*')) active @endif">
                         <i class="bi bi-people"></i> <span>Data Mahasiswa</span>
+                    </a>
+                    <a href="{{ route('admin.akun.index') }}" class="nav-link @if(request()->routeIs('admin.akun.*')) active @endif">
+                        <i class="bi bi-person-check"></i> <span>Validasi Akun</span>
                     </a>
 
                 @elseif(auth()->user()->isPimpinan())

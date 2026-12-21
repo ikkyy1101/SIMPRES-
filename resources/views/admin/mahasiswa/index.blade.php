@@ -5,8 +5,8 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div>
-            <h1 class="h4 mb-0">Data Mahasiswa Berprestasi</h1>
-            <p class="text-muted small mb-0">Hanya mahasiswa yang sudah memiliki prestasi tercatat.</p>
+            <h1 class="h4 mb-0">Data Mahasiswa</h1>
+            <p class="text-muted small mb-0">Semua mahasiswa terdaftar, termasuk akun baru yang menunggu validasi.</p>
         </div>
     </div>
 
@@ -27,13 +27,14 @@
 
     <div class="card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 table-stack">
                 <thead class="table-light">
                     <tr>
                         <th>NIM</th>
                         <th>Nama</th>
                         <th>Program Studi</th>
                         <th>Angkatan</th>
+                        <th>Status Akun</th>
                         <th class="text-end">Prestasi</th>
                         <th class="text-end">Terverifikasi</th>
                         <th></th>
@@ -42,18 +43,42 @@
                 <tbody>
                     @forelse ($mahasiswa as $m)
                         <tr>
-                            <td>{{ $m->nim }}</td>
-                            <td>{{ $m->nama }}</td>
-                            <td>{{ $m->prodi ?: '-' }}</td>
-                            <td>{{ $m->angkatan ?: '-' }}</td>
-                            <td class="text-end">{{ $m->prestasi_count }}</td>
-                            <td class="text-end">{{ $m->terverifikasi_count }}</td>
-                            <td class="text-end text-nowrap">
-                                <a href="{{ route('admin.mahasiswa.show', $m) }}" class="btn btn-sm btn-outline-primary">Riwayat</a>
+                            <td data-label="NIM">{{ $m->nim }}</td>
+                            <td data-label="Nama">{{ $m->nama }}</td>
+                            <td data-label="Program Studi">{{ $m->prodi ?: '-' }}</td>
+                            <td data-label="Angkatan">{{ $m->angkatan ?: '-' }}</td>
+                            <td data-label="Status Akun">
+                                @if (($m->status_akun ?? 'aktif') === 'menunggu')
+                                    <span class="badge bg-warning text-dark">Menunggu Validasi</span>
+                                @elseif (($m->status_akun ?? 'aktif') === 'ditolak')
+                                    <span class="badge bg-danger">Ditolak</span>
+                                @else
+                                    <span class="badge bg-success">Aktif</span>
+                                @endif
+                            </td>
+                            <td class="text-end" data-label="Prestasi">{{ $m->prestasi_count }}</td>
+                            <td class="text-end" data-label="Terverifikasi">{{ $m->terverifikasi_count }}</td>
+                            <td class="text-end text-nowrap" data-label="Aksi">
+                                <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                    @if (($m->status_akun ?? 'aktif') === 'menunggu')
+                                        <form action="{{ route('admin.akun.setujui', $m) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-sm btn-success">Setujui</button>
+                                        </form>
+                                        <form action="{{ route('admin.akun.tolak', $m) }}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('Tolak pendaftaran akun ini?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Tolak</button>
+                                        </form>
+                                    @endif
+                                    <a href="{{ route('admin.mahasiswa.show', $m) }}" class="btn btn-sm btn-outline-primary">Riwayat</a>
+                                </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada mahasiswa yang memiliki prestasi.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data mahasiswa.</td></tr>
                     @endforelse
                 </tbody>
             </table>

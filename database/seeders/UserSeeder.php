@@ -83,36 +83,8 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // 4. Mahasiswa lainnya (dari tim & prodi saintek)
-        $daftarMhs = [
-            ['nama' => 'Dzikri Pratama Putra Ameri', 'nim' => '2317020149', 'username' => 'dzikri', 'prodi' => 'Sistem Informasi', 'angkatan' => 2023, 'gender' => 'Laki-laki', 'email' => 'dzikri@simpres.test'],
-            ['nama' => 'Najwa Khairany Depi', 'nim' => '2417020020', 'username' => 'najwa', 'prodi' => 'Sistem Informasi', 'angkatan' => 2024, 'gender' => 'Perempuan', 'email' => 'najwa@simpres.test'],
-            ['nama' => 'Muhamad Rizky', 'nim' => '2417020002', 'username' => 'rizky', 'prodi' => 'Sistem Informasi', 'angkatan' => 2024, 'gender' => 'Laki-laki', 'email' => 'rizky@simpres.test'],
-            ['nama' => 'Ranny Fadila', 'nim' => '2417020019', 'username' => 'ranny', 'prodi' => 'Sistem Informasi', 'angkatan' => 2024, 'gender' => 'Perempuan', 'email' => 'ranny@simpres.test'],
-            ['nama' => 'Nur Janna', 'nim' => '2417020015', 'username' => 'nurjanna', 'prodi' => 'Sistem Informasi', 'angkatan' => 2024, 'gender' => 'Perempuan', 'email' => 'nurjanna@simpres.test'],
-            ['nama' => 'Budi Santoso', 'nim' => '2317020088', 'username' => 'budi', 'prodi' => 'Matematika', 'angkatan' => 2023, 'gender' => 'Laki-laki', 'email' => 'budi@simpres.test'],
-            ['nama' => 'Siti Nurhaliza', 'nim' => '2417020099', 'username' => 'siti', 'prodi' => 'Ilmu Aktuaria', 'angkatan' => 2024, 'gender' => 'Perempuan', 'email' => 'siti@simpres.test'],
-            ['nama' => 'Ahmad Fauzi', 'nim' => '2317020077', 'username' => 'fauzi', 'prodi' => 'Sistem Informasi', 'angkatan' => 2023, 'gender' => 'Laki-laki', 'email' => 'fauzi@simpres.test'],
-        ];
-
+        // 4. Akun mahasiswa sudah cukup satu (mahasiswa01) untuk data contoh.
         $mhsObjects = [$mhsAlya];
-        foreach ($daftarMhs as $m) {
-            $userMhs = User::updateOrCreate(
-                ['username' => $m['username']],
-                [
-                    'nama' => $m['nama'],
-                    'nim' => $m['nim'],
-                    'email' => $m['email'],
-                    'password' => 'Mhs12345',
-                    'role' => 'mahasiswa',
-                    'prodi' => $m['prodi'],
-                    'fakultas' => 'Fakultas Sains dan Teknologi',
-                    'angkatan' => $m['angkatan'],
-                    'gender' => $m['gender'],
-                ]
-            );
-            $mhsObjects[] = $userMhs;
-        }
 
         // 5. Data Prestasi Contoh (Persis seperti di UI Laporan)
         // Prestasi Alya Putri:
@@ -182,7 +154,7 @@ class UserSeeder extends Seeder
         $p4 = Prestasi::updateOrCreate(
             ['nama_prestasi' => 'Festival Tari Kreasi Tradisional Minang', 'id_mahasiswa' => $mhsAlya->id],
             [
-                'jenis_prestasi' => 'budaya',
+                'jenis_prestasi' => 'seni_budaya',
                 'tingkat_prestasi' => 'provinsi',
                 'perolehan' => 'harapan',
                 'tahun_perolehan' => 2023,
@@ -230,14 +202,14 @@ class UserSeeder extends Seeder
         $dataTambahan = [
             ['nama' => 'Turnamen Futsal Pomda Sumbar', 'jenis' => 'olahraga', 'tingkat' => 'provinsi', 'perolehan' => 'juara_1', 'tahun' => 2024, 'peny' => 'BAPOMI'],
             ['nama' => 'Olimpiade Sains Matematika Nasional', 'jenis' => 'akademik', 'tingkat' => 'nasional', 'perolehan' => 'juara_2', 'tahun' => 2023, 'peny' => 'Puspresnas'],
-            ['nama' => 'Lomba Fotografi Alam Terbuka', 'jenis' => 'seni', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'juara_3', 'tahun' => 2023, 'peny' => 'UKM Seni'],
+            ['nama' => 'Lomba Fotografi Alam Terbuka', 'jenis' => 'seni_budaya', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'juara_3', 'tahun' => 2023, 'peny' => 'UKM Seni'],
             ['nama' => 'International Student IoT Expo', 'jenis' => 'karya_tulis_ilmiah', 'tingkat' => 'internasional', 'perolehan' => 'finalis', 'tahun' => 2024, 'peny' => 'IEEE Student Branch'],
             ['nama' => 'Kejuaraan Pencak Silat Daerah', 'jenis' => 'olahraga', 'tingkat' => 'provinsi', 'perolehan' => 'juara_1', 'tahun' => 2022, 'peny' => 'IPSI Sumbar'],
             ['nama' => 'Kompetisi Debat Bahasa Arab Nasional', 'jenis' => 'keagamaan', 'tingkat' => 'nasional', 'perolehan' => 'juara_1', 'tahun' => 2023, 'peny' => 'UIN Maulana Malik Ibrahim'],
             ['nama' => 'Lomba Startup Mahasiswa Digital', 'jenis' => 'karya_tulis_ilmiah', 'tingkat' => 'nasional', 'perolehan' => 'juara_2', 'tahun' => 2022, 'peny' => 'Kemenkop UKM'],
             ['nama' => 'National English Speech Contest', 'jenis' => 'keagamaan', 'tingkat' => 'nasional', 'perolehan' => 'finalis', 'tahun' => 2021, 'peny' => 'Universitas Indonesia'],
             ['nama' => 'Pekan Ilmiah Fisika Terapan', 'jenis' => 'akademik', 'tingkat' => 'nasional', 'perolehan' => 'juara_3', 'tahun' => 2021, 'peny' => 'UNP'],
-            ['nama' => 'Lomba Paduan Suara Mahasiswa', 'jenis' => 'seni', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'harapan', 'tahun' => 2020, 'peny' => 'UIN Imam Bonjol'],
+            ['nama' => 'Lomba Paduan Suara Mahasiswa', 'jenis' => 'seni_budaya', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'harapan', 'tahun' => 2020, 'peny' => 'UIN Imam Bonjol'],
             ['nama' => 'Turnamen Badminton FST Cup', 'jenis' => 'olahraga', 'tingkat' => 'kabupaten_kota', 'perolehan' => 'juara_2', 'tahun' => 2020, 'peny' => 'DEMA FST'],
             ['nama' => 'Paper Presentation Bio-Conservation', 'jenis' => 'akademik', 'tingkat' => 'internasional', 'perolehan' => 'finalis', 'tahun' => 2025, 'peny' => 'ASEAN Bio Society'],
             ['nama' => 'Lomba Esai Lingkungan Hidup', 'jenis' => 'karya_tulis_ilmiah', 'tingkat' => 'provinsi', 'perolehan' => 'juara_3', 'tahun' => 2025, 'peny' => 'DLH Sumbar'],

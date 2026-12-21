@@ -29,7 +29,7 @@
             <i class="bi bi-check-circle-fill fs-3 text-success"></i>
             <div>
                 <strong>Selamat! Prestasi Telah Terverifikasi</strong><br>
-                <span class="small">Prestasi ini telah disetujui oleh pihak Admin Fakultas dengan skor {{ $prestasi->skorTampil() }}.</span>
+                <span class="small">Prestasi ini telah divalidasi oleh pihak Admin Fakultas dengan skor {{ $prestasi->skorTampil() }}.</span>
             </div>
         </div>
     @endif

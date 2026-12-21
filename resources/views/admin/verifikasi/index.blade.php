@@ -7,7 +7,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
         <div>
             <h4 class="fw-bold mb-1" style="color: #1e293b;">Data Prestasi Mahasiswa</h4>
-            <p class="text-muted mb-0 small">Kelola, periksa berkas, dan lakukan verifikasi data prestasi mahasiswa FST</p>
+            <p class="text-muted mb-0 small">Kelola dan validasi data prestasi mahasiswa FST</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.rekapitulasi') }}" class="btn btn-outline-secondary btn-sm rounded-3">

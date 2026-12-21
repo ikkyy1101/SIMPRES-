@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MahasiswaRequest;
 use App\Models\User;
+use App\Services\TabelExcelService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Manajemen data mahasiswa (deliverable November) dan riwayat prestasi
@@ -16,17 +18,16 @@ use Illuminate\Validation\Rule;
  */
 class MahasiswaController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|StreamedResponse
     {
         $f = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'prodi' => ['nullable', 'string', Rule::in(User::PROGRAM_STUDI)],
         ]);
 
-        // Hanya mahasiswa yang sudah punya prestasi.
-        $mahasiswa = User::query()
+        // Semua mahasiswa, termasuk akun baru yang menunggu validasi.
+        $query = User::query()
             ->where('role', 'mahasiswa')
-            ->has('prestasi')
             ->when($f['prodi'] ?? null, function ($q, $p) {
                 $q->whereRaw('LOWER(TRIM(prodi)) = ?', [strtolower(trim($p))]);
             })
@@ -42,7 +43,28 @@ class MahasiswaController extends Controller
             ->withCount([
                 'prestasi',
                 'prestasi as terverifikasi_count' => fn ($q) => $q->where('status_verifikasi', 'terverifikasi'),
-            ])
+            ]);
+
+        if ($request->input('export') === 'excel') {
+            $data = (clone $query)->orderBy('nama')->get();
+
+            return TabelExcelService::unduh(
+                'data_mahasiswa',
+                ['No', 'NIM', 'Nama', 'Program Studi', 'Angkatan', 'Status Akun', 'Jumlah Prestasi', 'Terverifikasi'],
+                $data->values()->map(fn (User $m, int $i) => [
+                    $i + 1,
+                    $m->nim,
+                    $m->nama,
+                    $m->prodi ?: '-',
+                    $m->angkatan ?: '-',
+                    $m->statusAkunLabel(),
+                    $m->prestasi_count,
+                    $m->terverifikasi_count,
+                ])
+            );
+        }
+
+        $mahasiswa = $query
             ->orderBy('nama')
             ->paginate(15)
             ->withQueryString();

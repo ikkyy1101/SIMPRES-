@@ -244,7 +244,7 @@
                             </td>
                             <td class="text-center" data-label="Aksi">
                                 <a href="{{ route('admin.verifikasi.show', $p) }}" class="btn btn-sm btn-olive px-3 rounded-pill fw-semibold shadow-sm">
-                                    <i class="bi bi-check2-circle me-1"></i> Periksa & Verifikasi
+                                    <i class="bi bi-check2-circle me-1"></i> Verifikasi
                                 </a>
                             </td>
                         </tr>

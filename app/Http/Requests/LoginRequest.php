@@ -23,10 +23,6 @@ class LoginRequest extends FormRequest
                 'required',
                 'string',
             ],
-            'role' => [
-                'required',
-                'in:mahasiswa,admin,pimpinan',
-            ],
         ];
     }
 }

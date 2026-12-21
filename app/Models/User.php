@@ -31,6 +31,7 @@ class User extends Authenticatable
         'foto_profil',
         'gender',
         'role',
+        'status_akun',
     ];
 
     protected $hidden = [
@@ -82,5 +83,19 @@ class User extends Authenticatable
     public function isPimpinan(): bool
     {
         return $this->role === 'pimpinan';
+    }
+
+    public function isAkunAktif(): bool
+    {
+        return ($this->status_akun ?? 'aktif') === 'aktif';
+    }
+
+    public function statusAkunLabel(): string
+    {
+        return match ($this->status_akun ?? 'aktif') {
+            'menunggu' => 'Menunggu Validasi',
+            'ditolak' => 'Ditolak',
+            default => 'Aktif',
+        };
     }
 }
