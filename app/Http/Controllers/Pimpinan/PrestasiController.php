@@ -22,6 +22,7 @@ class PrestasiController extends Controller
 
         $query = Prestasi::query()
             ->with(['mahasiswa', 'sertifikat', 'dokumentasi'])
+            ->withCount(['sertifikat', 'dokumentasi'])
             ->join('users', 'users.id', '=', 'prestasi.id_mahasiswa')
             ->select('prestasi.*')
             ->when($kategori, fn ($b) => $b->where('prestasi.jenis_prestasi', $kategori))
@@ -61,6 +62,7 @@ class PrestasiController extends Controller
         $prestasi = $query->orderByDesc('prestasi.created_at')->paginate(15)->withQueryString();
 
         $prodiList = User::query()
+            ->where('role', 'mahasiswa')
             ->whereNotNull('prodi')
             ->distinct()
             ->orderBy('prodi')

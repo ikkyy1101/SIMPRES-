@@ -142,6 +142,31 @@
                     <span>Pengajuan prestasi ini telah diproses atau saat ini sedang dalam status <strong>{{ $prestasi->statusLabel() }}</strong>.</span>
                 </div>
             </div>
+
+            @if ($prestasi->status_verifikasi === 'terverifikasi')
+                <div class="mt-4 pt-3 border-top">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-star-fill text-warning me-1"></i> Input / Ubah Skor Prestasi (0 - 100)
+                    </h6>
+                    <form action="{{ route('admin.verifikasi.skor', $prestasi) }}" method="POST" class="row g-2 align-items-end">
+                        @csrf
+                        @method('PATCH')
+                        <div class="col-sm-6 col-md-4">
+                            <label class="form-label small fw-bold" for="skor_edit">Nilai / Skor Prestasi <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" step="0.01" min="0" max="100" name="skor" id="skor_edit"
+                                    value="{{ old('skor', $prestasi->skor) }}" class="form-control @error('skor') is-invalid @enderror" required>
+                                <span class="input-group-text">/ 100</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <button type="submit" class="btn btn-olive px-4 py-2 rounded-3 fw-semibold">
+                                <i class="bi bi-save me-1"></i> Simpan Skor
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            @endif
         @endcan
     </div>
 </div>

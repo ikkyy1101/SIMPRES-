@@ -437,7 +437,7 @@
 
                 <!-- Input Identitas Akun sesuai Figma Node 12:11 & 12:15 -->
                 <div class="mb-3">
-                    <label for="login" class="form-label-figma">Username (Email / NIM / NIP)</label>
+                    <label for="login" class="form-label-figma">Username (Email / NIM / NIP) <span class="text-danger">*</span></label>
                     <input type="text" id="login" name="login"
                            value="{{ old('login') }}"
                            class="form-control form-control-login @error('login') is-invalid @enderror"
@@ -447,7 +447,7 @@
 
                 <!-- Input Kata Sandi sesuai Figma Node 12:19 & 12:21 -->
                 <div class="mb-3">
-                    <label for="password" class="form-label-figma">Kata Sandi</label>
+                    <label for="password" class="form-label-figma">Kata Sandi <span class="text-danger">*</span></label>
                     <div class="password-field-wrapper">
                         <input type="password" id="password" name="password"
                                class="form-control form-control-login pe-5 @error('password') is-invalid @enderror"
@@ -477,24 +477,6 @@
                 <button type="submit" class="btn btn-figma-submit mb-3">
                     LOGIN
                 </button>
-
-                <!-- Pemisah Garis ATAU sesuai Figma Node 38:113 -->
-                <div class="separator-atau-wrapper">
-                    <div class="separator-atau-line"></div>
-                    <span class="separator-atau-text">Atau</span>
-                    <div class="separator-atau-line"></div>
-                </div>
-
-                <!-- Tombol SSO Alternatif sesuai Figma Node 38:128 & 38:136 -->
-                <a href="{{ route('login.google') }}" class="btn-sso-figma">
-                    <i class="bi bi-google text-danger sso-icon-brand"></i>
-                    <span>Login Dengan Google</span>
-                </a>
-
-                <a href="javascript:void(0)" onclick="alert('Fitur login Microsoft terintegrasi sedang dalam penyiapan SSO kampus.')" class="btn-sso-figma">
-                    <i class="bi bi-microsoft text-primary sso-icon-brand"></i>
-                    <span>Login Dengan Microsoft</span>
-                </a>
 
                 <!-- Footer Teks Catatan sesuai Figma Node 14:39 -->
                 <div class="footer-note-link">

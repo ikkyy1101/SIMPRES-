@@ -24,7 +24,7 @@ class MahasiswaRequest extends FormRequest
             'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($id)],
             'password' => [$id ? 'nullable' : 'required', 'string', 'min:8'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
+            'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'prodi' => ['required', 'string', Rule::in(User::PROGRAM_STUDI)],
             'angkatan' => ['required', 'integer', 'min:2000', 'max:'.now()->year],
         ];
@@ -37,6 +37,7 @@ class MahasiswaRequest extends FormRequest
     {
         return [
             'nim.regex' => 'NIM hanya boleh berisi angka dan tidak boleh mengandung huruf.',
+            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka.',
         ];
     }
 }

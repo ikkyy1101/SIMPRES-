@@ -37,7 +37,7 @@ class Prestasi extends Model
         'nasional' => 'Nasional',
         'provinsi' => 'Provinsi',
         'kabupaten_kota' => 'Kabupaten/Kota',
-        'kecamatan' => 'Kecamatan',
+        'perguruan_tinggi' => 'Perguruan Tinggi',
     ];
 
     public const PEROLEHAN = [

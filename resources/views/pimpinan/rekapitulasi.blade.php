@@ -155,6 +155,7 @@
                             <th>Tingkat</th>
                             <th>Tahun</th>
                             <th>Perolehan</th>
+                            <th>Berkas</th>
                             <th>Skor</th>
                             <th>Status</th>
                             <th class="text-end" style="width: 80px;">Aksi</th>
@@ -189,6 +190,10 @@
                                 <td>{{ $p->tahun_perolehan }}</td>
                                 <td>
                                     <span class="fw-semibold">{{ \App\Models\Prestasi::PEROLEHAN[$p->perolehan] ?? $p->perolehan }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" title="Sertifikat"><i class="bi bi-award me-1"></i>{{ $p->sertifikat_count }}</span>
+                                    <span class="badge bg-light text-dark border" title="Bukti pendukung"><i class="bi bi-images me-1"></i>{{ $p->dokumentasi_count }}</span>
                                 </td>
                                 <td>
                                     @if ($p->status_verifikasi === 'terverifikasi' && $p->skor !== null)

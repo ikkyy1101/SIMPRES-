@@ -21,7 +21,7 @@
             <i class="bi bi-exclamation-octagon-fill fs-3 text-danger"></i>
             <div>
                 <strong>Pengajuan ini Memerlukan Perbaikan!</strong><br>
-                <span class="small">Admin telah memeriksa berkas Anda dan meminta perbaikan data atau unggahan ulang dokumen. Silakan klik tombol <strong>Perbaiki Data</strong> di atas.</span>
+                <span class="small">Admin telah memeriksa berkas ini dan meminta perbaikan data atau unggahan ulang dokumen. Mahasiswa perlu memperbaiki data agar dapat diproses kembali.</span>
             </div>
         </div>
     @elseif ($prestasi->status_verifikasi === 'terverifikasi')

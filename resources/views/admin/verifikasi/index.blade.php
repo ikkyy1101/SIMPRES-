@@ -35,12 +35,11 @@
 
                 <div class="col-md-3">
                     <label class="form-label small fw-bold" for="status_verifikasi">Status Verifikasi</label>
-                    
                     <select id="status_verifikasi" name="status_verifikasi" class="form-select">
-                     <option value="">Semua Status</option>
-                     <option value="menunggu_verifikasi" @selected(($filters['status_verifikasi'] ?? '') === 'menunggu_verifikasi')>Menunggu Verifikasi</option>
-                     <option value="terverifikasi" @selected(($filters['status_verifikasi'] ?? '') === 'terverifikasi')>Terverifikasi</option>
-                     <option value="perlu_perbaikan" @selected(($filters['status_verifikasi'] ?? '') === 'perlu_perbaikan')>Perlu Perbaikan</option>
+                        <option value="">Semua Status</option>
+                        @foreach (\App\Models\Prestasi::STATUS as $sKey => $sLabel)
+                            <option value="{{ $sKey }}" @selected(($filters['status_verifikasi'] ?? '') === $sKey)>{{ $sLabel }}</option>
+                        @endforeach
                     </select>
 
                 </div>
@@ -118,6 +117,7 @@
                         <th style="font-size: 13px;">Kategori</th>
                         <th style="font-size: 13px;">Tingkat</th>
                         <th style="font-size: 13px;">Tahun</th>
+                        <th style="font-size: 13px;">Berkas</th>
                         <th style="font-size: 13px;">Status</th>
                         <th style="font-size: 13px;">Skor</th>
                         <th class="text-center" style="font-size: 13px;">Aksi</th>
@@ -142,6 +142,10 @@
                             </td>
                             <td>{{ $p->tingkatLabel() }}</td>
                             <td>{{ $p->tahun_perolehan }}</td>
+                            <td>
+                                <span class="badge bg-light text-dark border" title="Sertifikat"><i class="bi bi-award me-1"></i>{{ $p->sertifikat_count }}</span>
+                                <span class="badge bg-light text-dark border" title="Bukti pendukung"><i class="bi bi-images me-1"></i>{{ $p->dokumentasi_count }}</span>
+                            </td>
                             <td>@include('partials.status-badge', ['prestasi' => $p])</td>
                             <td>
                                 <strong class="{{ $p->skor ? 'text-success' : 'text-muted' }}">
@@ -162,7 +166,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-5">
+                            <td colspan="10" class="text-center text-muted py-5">
                                 <i class="bi bi-search fs-1 d-block mb-2 text-secondary"></i>
                                 Data tidak ditemukan.
                             </td>

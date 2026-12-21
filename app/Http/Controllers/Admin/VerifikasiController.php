@@ -39,6 +39,7 @@ class VerifikasiController extends Controller
 
         $prestasi = Prestasi::query()
             ->with('mahasiswa:id,nama,nim,prodi,angkatan')
+            ->withCount(['sertifikat', 'dokumentasi'])
             ->filterData($filters)
             ->cari($filters['q'] ?? null, $filters['prodi'] ?? null)
             ->latest()
@@ -119,6 +120,36 @@ class VerifikasiController extends Controller
         return redirect()
             ->route('admin.verifikasi.show', $prestasi)
             ->with('success', 'Verifikasi tersimpan dan notifikasi telah dikirim ke mahasiswa.');
+    }
+
+    /** Input atau ubah skor untuk prestasi yang sudah terverifikasi. */
+    public function updateSkor(Request $request, Prestasi $prestasi): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+        abort_unless($prestasi->status_verifikasi === 'terverifikasi', 422);
+
+        $data = $request->validate([
+            'skor' => ['required', 'numeric', 'min:0', 'max:100'],
+        ]);
+
+        DB::transaction(function () use ($request, $prestasi, $data) {
+            $prestasi->update([
+                'skor' => $data['skor'],
+                'id_admin' => $request->user()->admin?->id ?? $prestasi->id_admin,
+            ]);
+
+            Notifikasi::create([
+                'id_user' => $prestasi->id_mahasiswa,
+                'id_prestasi' => $prestasi->id,
+                'judul' => 'Skor Prestasi Diperbarui',
+                'pesan' => 'Skor prestasi "'.$prestasi->nama_prestasi.'" telah diperbarui menjadi '
+                    .number_format((float) $data['skor'], 2, ',', '.').'.',
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.verifikasi.show', $prestasi)
+            ->with('success', 'Skor prestasi berhasil diperbarui.');
     }
 
     public function destroy(Prestasi $prestasi): RedirectResponse

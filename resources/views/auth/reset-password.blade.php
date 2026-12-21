@@ -346,21 +346,21 @@
                     @csrf
 
                     <div class="mb-3">
-                        <label for="login" class="form-label-figma">Username / NIM</label>
+                        <label for="login" class="form-label-figma">Username / NIM <span class="text-danger">*</span></label>
                         <input type="text" id="login" name="login" value="{{ old('login') }}"
                                class="form-control form-control-login @error('login') is-invalid @enderror"
                                placeholder="Masukkan Username atau NIM" required autofocus>
                     </div>
 
                     <div class="mb-3">
-                        <label for="email" class="form-label-figma">Email Terdaftar</label>
+                        <label for="email" class="form-label-figma">Email Terdaftar <span class="text-danger">*</span></label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}"
                                class="form-control form-control-login @error('email') is-invalid @enderror"
                                placeholder="Masukkan Email yang terdaftar" required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="password" class="form-label-figma">Kata Sandi Baru</label>
+                        <label for="password" class="form-label-figma">Kata Sandi Baru <span class="text-danger">*</span></label>
                         <div class="password-field-wrapper">
                             <input type="password" id="password" name="password" minlength="8"
                                    class="form-control form-control-login pe-5 @error('password') is-invalid @enderror"
@@ -372,7 +372,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="password_confirmation" class="form-label-figma">Konfirmasi Kata Sandi Baru</label>
+                        <label for="password_confirmation" class="form-label-figma">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
                         <div class="password-field-wrapper">
                             <input type="password" id="password_confirmation" name="password_confirmation" minlength="8"
                                    class="form-control form-control-login pe-5"

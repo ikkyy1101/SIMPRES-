@@ -205,23 +205,23 @@
             color: #100e0e;
         }
 
-        .hero-subheading-fst {
-            font-family: 'Playfair Display', serif;
+        .hero-subheading-fst,
+        .hero-subheading-uin {
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 26px;
-            font-style: italic;
-            font-weight: 600;
-            color: #54511a;
+            font-style: normal;
+            font-weight: 700;
             line-height: 1.25;
+            letter-spacing: -0.2px;
             margin-bottom: 4px;
         }
 
+        .hero-subheading-fst {
+            color: #54511a;
+        }
+
         .hero-subheading-uin {
-            font-family: 'Playfair Display', serif;
-            font-size: 28px;
-            font-style: italic;
-            font-weight: 700;
             color: #100e0e;
-            line-height: 1.25;
             margin-bottom: 28px;
         }
 
@@ -288,45 +288,6 @@
             line-height: 1.25;
         }
 
-        /* Sorotan foto mahasiswa dan ajakan mencatat prestasi */
-        .sorotan-card {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            border-radius: 20px;
-            overflow: hidden;
-            background-color: #54511a;
-            color: #ffffff;
-        }
-
-        .sorotan-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .sorotan-body {
-            padding: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .sorotan-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 26px;
-            font-style: italic;
-            font-weight: 600;
-            line-height: 1.35;
-            margin: 0 0 14px;
-        }
-
-        .sorotan-text {
-            font-size: 15px;
-            line-height: 1.7;
-            color: rgba(255, 255, 255, 0.85);
-            margin: 0 0 24px;
-        }
         /* Stat Counter Section */
         .stat-counter-section {
             background: linear-gradient(135deg, #54511a 0%, #3e3b16 100%);
@@ -455,29 +416,15 @@
             .hero-title-main {
                 font-size: 34px;
             }
-            .hero-subheading-fst {
-                font-size: 20px;
-            }
+            .hero-subheading-fst,
             .hero-subheading-uin {
-                font-size: 22px;
+                font-size: 20px;
             }
             .slogan-text-figma {
                 font-size: 18px;
             }
             .landing-navbar .nav-link {
                 margin: 6px 0;
-            }
-            .sorotan-card {
-                grid-template-columns: 1fr;
-            }
-            .sorotan-photo {
-                aspect-ratio: 3 / 2;
-            }
-            .sorotan-body {
-                padding: 28px;
-            }
-            .sorotan-title {
-                font-size: 22px;
             }
         }
 
@@ -496,11 +443,9 @@
                 line-height: 1.25;
                 margin-bottom: 12px;
             }
-            .hero-subheading-fst {
-                font-size: 15px;
-            }
+            .hero-subheading-fst,
             .hero-subheading-uin {
-                font-size: 16px;
+                font-size: 15px;
             }
             .slogan-card-figma {
                 padding: 14px 16px;
@@ -541,10 +486,10 @@
                         <a class="nav-link active" href="#beranda">Beranda</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#tentang">Tentang</a>
+                        <a class="nav-link" href="#prestasi">Prestasi</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#prestasi">Prestasi</a>
+                        <a class="nav-link" href="#tentang">Tentang</a>
                     </li>
                 </ul>
 
@@ -692,34 +637,6 @@
         </div>
     </section>
 
-    <!-- Sorotan Foto Mahasiswa Section -->
-    <section class="py-4" aria-labelledby="sorotan-title">
-        <div class="container">
-            <div class="sorotan-card">
-                <div class="sorotan-photo">
-                    <img src="{{ asset('images/landing/foto-mahasiswa-prestasi.webp') }}" alt="Mahasiswa Fakultas Sains dan Teknologi menunjukkan sertifikat dan medali prestasi" width="1536" height="1024" loading="lazy">
-                </div>
-                <div class="sorotan-body">
-                    <h2 id="sorotan-title" class="sorotan-title">
-                        Setiap juara berawal dari satu cerita yang berani ditulis.
-                    </h2>
-                    <p class="sorotan-text">
-                        Biarkan prestasimu hidup lebih lama dari tepuk tangan. Catat hari ini, agar kelak ia menjadi jejak yang menginspirasi.
-                    </p>
-                    @auth
-                        <a href="{{ $dashboardUrl }}" class="btn btn-light fw-bold py-3 px-4 rounded-3 text-dark align-self-start">
-                            Menuju Dashboard <i class="bi bi-arrow-right ms-2"></i>
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="btn btn-light fw-bold py-3 px-4 rounded-3 text-dark align-self-start">
-                            Mulai Catat Prestasi <i class="bi bi-box-arrow-in-right ms-2"></i>
-                        </a>
-                    @endauth
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Prestasi Terkini Mahasiswa FST Section -->
     <section class="py-5" id="prestasi" style="background-color: #ffffff;">
         <div class="container py-4">
@@ -727,7 +644,7 @@
                 <div class="section-tag">Capaian & Prestasi</div>
                 <h2 class="section-title">Prestasi Mahasiswa Terkini</h2>
                 <p class="text-muted mx-auto" style="max-width: 650px;">
-                    Kebanggaan civitas akademika Fakultas Sains dan Teknologi UIN Imam Bonjol Padang dalam berbagai ajang kompetisi tingkat kecamatan, kabupaten/kota, provinsi, nasional, hingga internasional.
+                    Kebanggaan civitas akademika Fakultas Sains dan Teknologi UIN Imam Bonjol Padang dalam berbagai ajang kompetisi tingkat perguruan tinggi, kabupaten/kota, provinsi, nasional, hingga internasional.
                 </p>
             </div>
 

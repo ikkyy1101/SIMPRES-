@@ -155,13 +155,15 @@
                         Upload Sertifikat
                     </label>
 
-                    @if ($prestasi->sertifikat)
-                        <div class="p-2 mb-2 rounded-3 bg-light border d-flex align-items-center justify-content-between small">
-                            <span class="text-truncate me-2 fw-semibold text-dark">
-                                <i class="bi bi-file-earmark-check text-success me-1"></i> Sertifikat tersimpan
-                            </span>
-                            <a href="{{ route('berkas.sertifikat', $prestasi) }}" target="_blank" class="text-decoration-none small fw-bold" style="color: #535020;">Lihat</a>
-                        </div>
+                    @if ($prestasi->sertifikat->isNotEmpty())
+                        @foreach ($prestasi->sertifikat as $sertifikat)
+                            <div class="p-2 mb-2 rounded-3 bg-light border d-flex align-items-center justify-content-between small">
+                                <span class="text-truncate me-2 fw-semibold text-dark">
+                                    <i class="bi bi-file-earmark-check text-success me-1"></i> {{ $sertifikat->nama_file }}
+                                </span>
+                                <a href="{{ route('berkas.sertifikat', $sertifikat) }}" target="_blank" class="text-decoration-none small fw-bold" style="color: #535020;">Lihat</a>
+                            </div>
+                        @endforeach
                     @endif
 
                     <div class="dropzone-figma p-4 text-center d-flex flex-column align-items-center justify-content-center h-100"

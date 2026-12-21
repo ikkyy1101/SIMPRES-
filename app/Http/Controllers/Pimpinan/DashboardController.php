@@ -158,6 +158,7 @@ class DashboardController extends Controller
         // Query utama: hanya mengambil prestasi mahasiswa FST
         $query = Prestasi::query()
             ->with(['mahasiswa'])
+            ->withCount(['sertifikat', 'dokumentasi'])
             ->join('users', 'users.id', '=', 'prestasi.id_mahasiswa')
             ->select('prestasi.*')
             ->whereRaw(

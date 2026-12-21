@@ -28,6 +28,17 @@ class AppServiceProvider extends ServiceProvider
                     ? $user->notifikasi()->whereNull('dibaca_pada')->count()
                     : 0
             );
+
+            $view->with(
+                'notifikasiTerbaru',
+                $user && $user->isMahasiswa()
+                    ? $user->notifikasi()
+                        ->with('prestasi:id,nama_prestasi,status_verifikasi')
+                        ->latest()
+                        ->take(5)
+                        ->get()
+                    : collect()
+            );
         });
     }
 }

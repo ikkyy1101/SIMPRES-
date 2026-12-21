@@ -111,6 +111,7 @@
                             <th>Kategori</th>
                             <th>Tingkat</th>
                             <th>Tahun</th>
+                            <th>Berkas</th>
                             <th>Status</th>
                             <th>Skor</th>
                             <th class="text-end" style="width: 100px;">Aksi</th>
@@ -142,6 +143,10 @@
                                     </span>
                                 </td>
                                 <td>{{ $p->tahun_perolehan }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" title="Sertifikat"><i class="bi bi-award me-1"></i>{{ $p->sertifikat_count }}</span>
+                                    <span class="badge bg-light text-dark border" title="Bukti pendukung"><i class="bi bi-images me-1"></i>{{ $p->dokumentasi_count }}</span>
+                                </td>
                                 <td>
                                     @include('partials.status-badge', ['prestasi' => $p])
                                 </td>

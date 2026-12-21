@@ -124,19 +124,14 @@ class SimpresmaTest extends TestCase
             ->assertViewHas('dalamProses', 1);
     }
 
-    public function test_quick_login_authenticates_and_redirects_by_role(): void
+    public function test_quick_login_route_is_not_available(): void
     {
-        $mhs = $this->mahasiswa();
-        $this->post(route('login.quick', ['role' => 'mahasiswa']))
-            ->assertRedirect(route('mahasiswa.dashboard'));
-        $this->assertAuthenticatedAs($mhs);
+        $this->mahasiswa();
+        $this->admin();
 
-        $this->post('/logout');
-
-        $admin = $this->admin();
-        $this->post(route('login.quick', ['role' => 'admin']))
-            ->assertRedirect(route('admin.dashboard'));
-        $this->assertAuthenticatedAs($admin);
+        $this->post('/login/quick/mahasiswa')->assertNotFound();
+        $this->post('/login/quick/admin')->assertNotFound();
+        $this->assertGuest();
     }
 
     public function test_mahasiswa_cannot_open_admin_area_and_vice_versa(): void

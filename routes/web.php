@@ -76,9 +76,6 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('login.google');
     Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('login.google.callback');
 
-    // Fitur Login Cepat (Akun Demo)
-    Route::post('/login/quick/{role}', [AuthController::class, 'quickLogin'])
-        ->name('login.quick');
 });
 
 Route::middleware('auth')->group(function () {
@@ -155,6 +152,8 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('prestasi')->name('verifikasi.show');
             Route::patch('/verifikasi/{prestasi}', [AdminVerifikasiController::class, 'verifikasi'])
                 ->whereNumber('prestasi')->name('verifikasi.proses');
+            Route::patch('/verifikasi/{prestasi}/skor', [AdminVerifikasiController::class, 'updateSkor'])
+                ->whereNumber('prestasi')->name('verifikasi.skor');
             Route::delete('/verifikasi/{prestasi}', [AdminVerifikasiController::class, 'destroy'])
                 ->whereNumber('prestasi')->name('verifikasi.destroy');
 

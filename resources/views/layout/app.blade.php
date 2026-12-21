@@ -616,9 +616,6 @@
                     <a href="{{ route('mahasiswa.dashboard') }}" class="nav-link @if(request()->routeIs('mahasiswa.dashboard')) active @endif">
                         <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
                     </a>
-                    <a href="{{ route('profil.show') }}" class="nav-link @if(request()->routeIs('profil.*')) active @endif">
-                        <i class="bi bi-person-circle"></i> <span>Profil</span>
-                    </a>
                     <a href="{{ route('mahasiswa.prestasi.create') }}" class="nav-link @if(request()->routeIs('mahasiswa.prestasi.create')) active @endif" id="sidebar-nav-data">
                         <i class="bi bi-plus-circle"></i> <span>Data Prestasi</span>
                     </a>
@@ -631,20 +628,11 @@
                     <a href="{{ route('mahasiswa.prestasi.index') }}" class="nav-link @if(request()->routeIs('mahasiswa.prestasi.index', 'mahasiswa.prestasi.show', 'mahasiswa.prestasi.edit')) active @endif">
                         <i class="bi bi-clipboard-data"></i> <span>Riwayat Prestasi</span>
                     </a>
-                    <a href="{{ route('mahasiswa.notifikasi.index') }}" class="nav-link @if(request()->routeIs('mahasiswa.notifikasi.*')) active @endif">
-                        <i class="bi bi-bell"></i> <span>Notifikasi</span>
-                        @if(($jumlahNotifikasi ?? 0) > 0)
-                            <span class="badge bg-danger ms-auto rounded-pill">{{ $jumlahNotifikasi }}</span>
-                        @endif
-                    </a>
 
                 @elseif(auth()->user()->isAdmin())
                     <!-- Menu Admin (Lap. hal. 115-116) -->
                     <a href="{{ route('admin.dashboard') }}" class="nav-link @if(request()->routeIs('admin.dashboard')) active @endif">
                         <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('profil.show') }}" class="nav-link @if(request()->routeIs('profil.*')) active @endif">
-                        <i class="bi bi-person-circle"></i> <span>Profil</span>
                     </a>
                     <a href="{{ route('admin.verifikasi.index') }}" class="nav-link @if(request()->routeIs('admin.verifikasi.*')) active @endif">
                         <i class="bi bi-check2-square"></i> <span>Data Prestasi</span>
@@ -673,10 +661,11 @@
                     <a href="{{ route('pimpinan.prestasi.index') }}" class="nav-link @if(request()->routeIs('pimpinan.prestasi.*')) active @endif">
                         <i class="bi bi-file-earmark-bar-graph"></i> <span>Data Prestasi</span>
                     </a>
-                    <a href="{{ route('profil.show') }}" class="nav-link @if(request()->routeIs('profil.*')) active @endif">
-                        <i class="bi bi-person-circle"></i> <span>Profil</span>
-                    </a>
                 @endif
+
+                <a href="{{ route('profil.show') }}" class="nav-link @if(request()->routeIs('profil.*')) active @endif">
+                    <i class="bi bi-person-circle"></i> <span>Profil</span>
+                </a>
             </div>
 
             <!-- Footer Sidebar dengan Tombol Logout (Memicu Modal Konfirmasi) -->
@@ -697,16 +686,56 @@
                 </button>
 
                 <div class="d-flex align-items-center gap-3 ms-auto">
-                    <a href="{{ route('landing') }}" class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex align-items-center gap-1 rounded-pill px-3" title="Lihat Halaman Beranda Publik">
-                        <i class="bi bi-house-door"></i>
-                        <span>Beranda Publik</span>
-                    </a>
-
-                    @if(auth()->user()->isMahasiswa() && ($jumlahNotifikasi ?? 0) > 0)
-                        <a href="{{ route('mahasiswa.notifikasi.index') }}" class="position-relative text-dark text-decoration-none">
-                            <i class="bi bi-bell-fill fs-5 text-secondary"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
-                        </a>
+                    @if(auth()->user()->isMahasiswa())
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light border rounded-circle position-relative d-inline-flex align-items-center justify-content-center"
+                                    style="width: 38px; height: 38px;" type="button" data-bs-toggle="dropdown"
+                                    data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi">
+                                <i class="bi bi-bell-fill text-secondary"></i>
+                                @if(($jumlahNotifikasi ?? 0) > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">
+                                        {{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}
+                                    </span>
+                                @endif
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-0" style="width: min(340px, 92vw);">
+                                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                    <span class="fw-bold small">Notifikasi</span>
+                                    <a href="{{ route('mahasiswa.notifikasi.index') }}" class="small text-decoration-none fw-semibold" style="color: #54511a;">Lihat Semua</a>
+                                </div>
+                                <div style="max-height: 320px; overflow-y: auto;">
+                                    @forelse($notifikasiTerbaru ?? [] as $n)
+                                        @php
+                                            $linkNotif = $n->id_prestasi
+                                                ? route('mahasiswa.prestasi.show', $n->id_prestasi)
+                                                : route('mahasiswa.notifikasi.index');
+                                        @endphp
+                                        <a href="{{ $linkNotif }}" class="dropdown-item py-2 px-3 border-bottom text-wrap {{ $n->dibaca_pada === null ? 'bg-light' : '' }}" style="white-space: normal;">
+                                            <div class="d-flex justify-content-between gap-2">
+                                                <span class="fw-semibold small">{{ $n->judul }}</span>
+                                                @if($n->dibaca_pada === null)
+                                                    <span class="rounded-circle bg-danger flex-shrink-0" style="width: 8px; height: 8px; margin-top: 5px;"></span>
+                                                @endif
+                                            </div>
+                                            <div class="text-muted" style="font-size: 12px; line-height: 1.35;">
+                                                {{ \Illuminate\Support\Str::limit($n->pesan, 90) }}
+                                            </div>
+                                            <small class="text-muted" style="font-size: 11px;">{{ $n->created_at?->diffForHumans() }}</small>
+                                        </a>
+                                    @empty
+                                        <div class="text-center text-muted small py-4">Belum ada notifikasi.</div>
+                                    @endforelse
+                                </div>
+                                @if(($jumlahNotifikasi ?? 0) > 0)
+                                    <form action="{{ route('mahasiswa.notifikasi.baca-semua') }}" method="POST" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-center small fw-semibold py-2" style="color: #54511a;">
+                                            Tandai Semua Sudah Dibaca
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
                     @endif
 
                     <div class="d-flex align-items-center gap-2">

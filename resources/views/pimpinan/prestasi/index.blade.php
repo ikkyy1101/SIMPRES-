@@ -107,6 +107,7 @@
                             <th>Tingkat</th>
                             <th>Tahun</th>
                             <th>Perolehan Juara</th>
+                            <th>Berkas</th>
                             <th>Status Verifikasi</th>
                             <th>Skor</th>
                             <th>Bintang</th>
@@ -141,6 +142,10 @@
                                 </td>
                                 <td>{{ $p->tahun_perolehan }}</td>
                                 <td><span class="small fw-semibold">{{ $p->perolehanLabel() }}</span></td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" title="Sertifikat"><i class="bi bi-award me-1"></i>{{ $p->sertifikat_count }}</span>
+                                    <span class="badge bg-light text-dark border" title="Bukti pendukung"><i class="bi bi-images me-1"></i>{{ $p->dokumentasi_count }}</span>
+                                </td>
                                 <td>
                                     @include('partials.status-badge', ['status' => $p->status_verifikasi])
                                 </td>

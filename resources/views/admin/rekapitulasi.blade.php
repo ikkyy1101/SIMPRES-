@@ -155,6 +155,7 @@
                             <th>Tahun</th>
                             <th>Hasil/Perolehan</th>
                             <th class="text-center" style="width: 70px;">Jam</th>
+                            <th>Berkas</th>
                             <th>Skor</th>
                             <th>Status</th>
                         </tr>
@@ -191,6 +192,10 @@
                                 </td>
                                 <td class="text-center small text-muted">
                                     {{ ($p->diverifikasi_pada ?? $p->created_at)?->format('H:i') ?? '-' }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" title="Sertifikat"><i class="bi bi-award me-1"></i>{{ $p->sertifikat_count }}</span>
+                                    <span class="badge bg-light text-dark border" title="Bukti pendukung"><i class="bi bi-images me-1"></i>{{ $p->dokumentasi_count }}</span>
                                 </td>
                                 <td>
                                     @if ($p->status_verifikasi === 'terverifikasi' && $p->skor !== null)

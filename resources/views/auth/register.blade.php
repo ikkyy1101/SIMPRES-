@@ -347,14 +347,14 @@
 
                     <div class="row g-3">
                         <div class="col-md-7">
-                            <label for="nama" class="form-label-figma">Nama Lengkap</label>
+                            <label for="nama" class="form-label-figma">Nama Lengkap <span class="text-danger">*</span></label>
                             <input type="text" id="nama" name="nama" value="{{ old('nama') }}"
                                    class="form-control form-control-login @error('nama') is-invalid @enderror"
                                    placeholder="Contoh: Alya Putri" required autofocus>
                         </div>
 
                         <div class="col-md-5">
-                            <label for="nim" class="form-label-figma">NIM</label>
+                            <label for="nim" class="form-label-figma">NIM <span class="text-danger">*</span></label>
                             <input type="text" id="nim" name="nim" value="{{ old('nim') }}"
                                    class="form-control form-control-login @error('nim') is-invalid @enderror"
                                    placeholder="Contoh: 2417020001" inputmode="numeric" pattern="[0-9]+"
@@ -363,21 +363,21 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label for="username" class="form-label-figma">Username</label>
+                            <label for="username" class="form-label-figma">Username <span class="text-danger">*</span></label>
                             <input type="text" id="username" name="username" value="{{ old('username') }}"
                                    class="form-control form-control-login @error('username') is-invalid @enderror"
                                    placeholder="Contoh: alya24" required>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="email" class="form-label-figma">Email</label>
+                            <label for="email" class="form-label-figma">Email <span class="text-danger">*</span></label>
                             <input type="email" id="email" name="email" value="{{ old('email') }}"
                                    class="form-control form-control-login @error('email') is-invalid @enderror"
                                    placeholder="Contoh: alya@uinib.ac.id" required>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="prodi" class="form-label-figma">Program Studi</label>
+                            <label for="prodi" class="form-label-figma">Program Studi <span class="text-danger">*</span></label>
                             <select id="prodi" name="prodi" class="form-select form-select-login @error('prodi') is-invalid @enderror" required>
                                 <option value="">Pilih Program Studi</option>
                                 @foreach ($prodiList as $programStudi)
@@ -389,14 +389,14 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label for="angkatan" class="form-label-figma">Angkatan</label>
+                            <label for="angkatan" class="form-label-figma">Angkatan <span class="text-danger">*</span></label>
                             <input type="number" id="angkatan" name="angkatan" min="2000" max="{{ date('Y') + 1 }}"
                                    value="{{ old('angkatan', date('Y')) }}"
                                    class="form-control form-control-login @error('angkatan') is-invalid @enderror" required>
                         </div>
 
                         <div class="col-md-3">
-                            <label for="no_hp" class="form-label-figma">No. HP</label>
+                            <label for="no_hp" class="form-label-figma">No. HP <span class="text-danger">*</span></label>
                             <input type="text" id="no_hp" name="no_hp" value="{{ old('no_hp') }}"
                                    class="form-control form-control-login @error('no_hp') is-invalid @enderror"
                                    placeholder="08xxxxxxxx" inputmode="numeric" pattern="[0-9]+"
@@ -405,7 +405,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label for="password" class="form-label-figma">Kata Sandi</label>
+                            <label for="password" class="form-label-figma">Kata Sandi <span class="text-danger">*</span></label>
                             <div class="password-field-wrapper">
                                 <input type="password" id="password" name="password" minlength="8"
                                        class="form-control form-control-login pe-5 @error('password') is-invalid @enderror"
@@ -417,7 +417,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label for="password_confirmation" class="form-label-figma">Konfirmasi Kata Sandi</label>
+                            <label for="password_confirmation" class="form-label-figma">Konfirmasi Kata Sandi <span class="text-danger">*</span></label>
                             <div class="password-field-wrapper">
                                 <input type="password" id="password_confirmation" name="password_confirmation" minlength="8"
                                        class="form-control form-control-login pe-5"

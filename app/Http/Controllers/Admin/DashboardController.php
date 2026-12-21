@@ -155,6 +155,7 @@ class DashboardController extends Controller
 
         $query = Prestasi::query()
             ->with(['mahasiswa'])
+            ->withCount(['sertifikat', 'dokumentasi'])
             ->join('users', 'users.id', '=', 'prestasi.id_mahasiswa')
             ->select('prestasi.*')
             ->when($kategori, fn ($b) => $b->where('prestasi.jenis_prestasi', $kategori))
@@ -254,6 +255,7 @@ class DashboardController extends Controller
 
         $query = Prestasi::query()
             ->with(['mahasiswa'])
+            ->withCount(['sertifikat', 'dokumentasi'])
             ->join('users', 'users.id', '=', 'prestasi.id_mahasiswa')
             ->select('prestasi.*')
             ->when($kategori, fn ($b) => $b->where('prestasi.jenis_prestasi', $kategori))

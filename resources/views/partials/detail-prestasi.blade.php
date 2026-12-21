@@ -15,28 +15,33 @@
             </div>
 
             @if ($prestasi->sertifikat->isNotEmpty())
-                @php
-                    $s = $prestasi->sertifikat->first();
-                    $isImg = in_array(strtolower(pathinfo($s->nama_file, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png']);
-                @endphp
-                <div class="p-3 bg-light rounded-4 border">
-                    @if($isImg)
-                        <img src="{{ route('berkas.sertifikat', $s) }}" alt="{{ $s->nama_file }}" class="img-fluid rounded-3 shadow-sm" style="max-height: 280px; object-fit: contain;">
-                    @else
-                        <div class="py-5 text-center">
-                            <i class="bi bi-file-earmark-pdf-fill text-danger" style="font-size: 64px;"></i>
-                            <h6 class="fw-bold mt-2 text-dark">{{ $s->nama_file }}</h6>
-                            <p class="text-muted small">Dokumen Sertifikat Resmi</p>
-                            <a href="{{ route('berkas.sertifikat', $s) }}" target="_blank" class="btn btn-sm btn-olive">
-                                <i class="bi bi-eye me-1"></i> Lihat Dokumen Sertifikat
-                            </a>
+                @foreach ($prestasi->sertifikat as $s)
+                    @php
+                        $ext = strtolower(pathinfo($s->nama_file, PATHINFO_EXTENSION));
+                        $isImg = in_array($ext, ['jpg', 'jpeg', 'png']);
+                        $isPdf = $ext === 'pdf';
+                    @endphp
+                    <div class="p-3 bg-light rounded-4 border {{ !$loop->first ? 'mt-3' : '' }}">
+                        @if($isImg)
+                            <img src="{{ route('berkas.sertifikat', $s) }}" alt="{{ $s->nama_file }}" class="img-fluid rounded-3 shadow-sm" style="max-height: 280px; object-fit: contain;">
+                        @else
+                            <div class="py-4 text-center">
+                                <i class="bi {{ $isPdf ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-file-earmark-word-fill text-primary' }}" style="font-size: 64px;"></i>
+                                <h6 class="fw-bold mt-2 text-dark">{{ $s->nama_file }}</h6>
+                                <p class="text-muted small">Dokumen Sertifikat Resmi</p>
+                            </div>
+                        @endif
+                        <div class="d-flex justify-content-between align-items-center mt-2 px-1 gap-2">
+                            <small class="text-muted text-truncate" style="max-width: 200px;">{{ $s->nama_file }}</small>
+                            <div class="d-flex align-items-center gap-2">
+                                <small class="text-muted">Diunggah: {{ $s->tgl_upload ? $s->tgl_upload->format('d/m/Y') : '-' }}</small>
+                                <a href="{{ route('berkas.sertifikat', $s) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-3">
+                                    <i class="bi bi-eye me-1"></i> Lihat
+                                </a>
+                            </div>
                         </div>
-                    @endif
-                </div>
-                <div class="d-flex justify-content-between align-items-center mt-2 px-1">
-                    <small class="text-muted text-truncate" style="max-width: 200px;">{{ $s->nama_file }}</small>
-                    <small class="text-muted">Diunggah: {{ $s->tgl_upload ? $s->tgl_upload->format('d/m/Y') : '-' }}</small>
-                </div>
+                    </div>
+                @endforeach
             @else
                 <div class="py-4 text-muted">
                     <i class="bi bi-file-earmark-x fs-1 text-secondary"></i>
@@ -85,10 +90,21 @@
             @else
                 <div class="row g-2">
                     @foreach ($prestasi->dokumentasi as $d)
+                        @php
+                            $docExt = strtolower(pathinfo($d->nama_file, PATHINFO_EXTENSION));
+                            $docIsImg = in_array($docExt, ['jpg', 'jpeg', 'png']);
+                        @endphp
                         <div class="col-6">
                             <a href="{{ route('berkas.dokumentasi', $d) }}" target="_blank" class="d-block text-decoration-none">
-                                <img src="{{ route('berkas.dokumentasi', $d) }}" alt="{{ $d->nama_file }}"
-                                    class="rounded-3 w-100 shadow-sm border" style="height:110px; object-fit:cover;" loading="lazy">
+                                @if($docIsImg)
+                                    <img src="{{ route('berkas.dokumentasi', $d) }}" alt="{{ $d->nama_file }}"
+                                        class="rounded-3 w-100 shadow-sm border" style="height:110px; object-fit:cover;" loading="lazy">
+                                @else
+                                    <div class="rounded-3 w-100 shadow-sm border bg-light d-flex flex-column align-items-center justify-content-center" style="height:110px;">
+                                        <i class="bi {{ $docExt === 'pdf' ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-file-earmark-text-fill text-primary' }} fs-2"></i>
+                                        <span class="small text-muted text-truncate px-2 mt-1" style="max-width: 100%;">{{ $d->nama_file }}</span>
+                                    </div>
+                                @endif
                                 <small class="text-muted text-truncate d-block mt-1" style="font-size: 11px;">
                                     {{ $d->keterangan ?: $d->nama_file }}
                                 </small>

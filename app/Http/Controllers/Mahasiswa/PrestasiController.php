@@ -146,6 +146,12 @@ class PrestasiController extends Controller
 
         $validated = $request->validate($rules);
 
+        if (empty($draft['nama_prestasi']) && empty($validated['id_prestasi'])) {
+            return redirect()
+                ->route('mahasiswa.prestasi.create')
+                ->withErrors(['nama_prestasi' => 'Silakan lengkapi data prestasi pada Halaman 1 terlebih dahulu.']);
+        }
+
         // Jika mengunggah sertifikat untuk prestasi yang sudah tersimpan sebelumnya di DB
         if (! empty($validated['id_prestasi'])) {
             $prestasi = Prestasi::query()
